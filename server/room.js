@@ -1,0 +1,179 @@
+const { randomUUID } = require('node:crypto');
+const { clean, reports } = require('./moderation');
+
+const questions = [
+  'Bugün seni gülümseten küçük bir şey neydi?',
+  'Bu akşam hangi şarkıyı birlikte dinleyelim?',
+  'Çocukluğundan hangi kış kokusunu hatırlıyorsun?',
+  'Sana huzur veren küçük bir alışkanlığın nedir?',
+  'Bir günlüğüne hangi kitabın içinde yaşamak isterdin?',
+  'Bugün kendine söylemek istediğin güzel bir cümle ne?',
+  'Hayalindeki kış akşamı nasıl geçerdi?',
+  'Yeni yılda hangi küçük şeylere daha çok zaman ayırmak istersin?',
+  'Karlı bir günde pencerenden nasıl bir manzara görmek isterdin?',
+  'Bir fincan çayın yanına en çok ne yakışır?'
+];
+
+function dailyQuestion() {
+  const day = Math.floor((Date.now() + 3 * 3600000) / 86400000);
+  return questions[day % questions.length];
+}
+
+const profile = ({ id, name, avatar }) => ({ id, name, avatar });
+const send = (socket, data) => {
+  if (socket?.readyState === 1) socket.send(JSON.stringify(data));
+};
+
+module.exports = function createRoom(sockets) {
+  const sessions = new Map();
+  const limits = new Map();
+  let question = dailyQuestion();
+  const online = () => [...sessions.values()].filter(person => person.socket);
+  const roster = () => ({ type: 'list', people: online().map(profile), question });
+  const broadcast = (event, membersOnly = false) => {
+    for (const ws of sockets.clients) {
+      if (!membersOnly || ws.person) send(ws, event);
+    }
+  };
+
+  function allowed(key, count, period) {
+    const now = Date.now();
+    const times = (limits.get(key) || []).filter(t => now - t < period);
+    if (times.length >= count) return false;
+    times.push(now);
+    limits.set(key, times);
+    return true;
+  }
+
+  function remove(person) {
+    sessions.delete(person.token);
+    broadcast({ type: 'left', ...profile(person) }, true);
+  }
+
+  function handle(ws, ip, data) {
+    const error = text => send(ws, { type: 'error', text });
+    const me = ws.person;
+    const now = Date.now();
+    if (!data || typeof data !== 'object') return;
+    if (!me && (data.type === 'join' || data.type === 'resume')) {
+      let person = sessions.get(data.token);
+      const resume = data.type === 'resume';
+      if (resume) {
+        if (!person || person.expires < now) return send(ws, { type: 'expired' });
+        if (person.socket) {
+          person.socket.person = null;
+          person.socket.close(4001, 'Moved');
+        }
+      } else {
+        const name = clean(data.name, 20);
+        if (!/^[\p{L}\p{N}][\p{L}\p{N} _-]{1,19}$/u.test(name)) {
+          return error('Uygun bir takma ad seç. 2–20 harf, rakam, boşluk, tire veya alt çizgi kullanabilirsin.');
+        }
+        const key = name.toLocaleLowerCase('tr').replace(/ı/g, 'i');
+        if ([...sessions.values()].some(p => p.key === key)) return error('Bu takma ad kullanımda. Başka bir ad dene.');
+        if (!allowed('join'+ip, 12, 60000)) return error('Biraz bekleyip tekrar katılabilirsin.');
+        person = {
+          id: randomUUID(), token: randomUUID(), key, name,
+          avatar: [0,1,2,3,4,5].includes(data.avatar) ? data.avatar : 0,
+          gifts: new Map(), last: '', lastTime: 0
+        };
+        sessions.set(person.token, person);
+      }
+      ws.person = person;
+      person.socket = ws;
+      person.expires = Infinity;
+      send(ws, { type: 'joined', token: person.token, ...profile(person) });
+      broadcast(roster());
+      if (!resume) broadcast({ type: 'arrived', ...profile(person) }, true);
+      return;
+    }
+    if (!me) return;
+    if (data.type === 'leave') {
+      ws.person = null;
+      remove(me);
+      send(ws, { type:'expired' });
+      broadcast(roster());
+      return;
+    }
+    if (data.type === 'message') {
+      const text = clean(data.text, 400);
+      if (!text) return error('Mesajını gözden geçir. Lütfen nazik bir dil kullan ve 400 karakteri aşma.');
+      if (now - me.lastTime < 700 || (text === me.last && now - me.lastTime < 15000)
+          || !allowed('msg'+me.id, 6, 10000)) return error('Mesajlar arasında biraz bekle lütfen.');
+      me.lastTime = now;
+      me.last = text;
+      broadcast({ type: 'message', ...profile(me), text, question: data.answer ? question : '' }, true);
+      return;
+    }
+    if (!['gift', 'thanks', 'report'].includes(data.type)) return;
+    const target = online().find(p => p.id === data.to);
+    if (!target || target === me) return error('Bu kişi şu anda burada değil.');
+    if (data.type === 'gift') {
+      if (![0,1,2,3,4].includes(data.drink)) return;
+      if (!allowed('gift'+me.id, 1, 30000) || !allowed('cups'+ip, 8, 60000)) {
+        return error('İki ikram arasında 30 saniye bekleyelim.');
+      }
+      target.gifts.set(me.id, now);
+      send(target.socket, { type: 'gift', ...profile(me), drink: data.drink });
+      send(ws, { type: 'notice', text: target.name + ' için ikramın hazır. ☕' });
+    } else if (data.type === 'thanks') {
+      if (!me.gifts.delete(target.id)) return error('Bu ikram için zaten teşekkür ettin.');
+      send(target.socket, { type: 'thanks', ...profile(me) });
+      send(ws, { type: 'notice', text: 'Teşekkürün iletildi.' });
+    } else {
+      if (!allowed('report'+ip, 4, 60000)) return error('Yeni bir bildirim için lütfen biraz bekle.');
+      try {
+        reports({ name: target.name, excerpt: target.last });
+        send(ws, { type: 'notice', text: 'Bildirimin kaydedildi. Teşekkürler.' });
+      } catch {
+        error('Bildirim kaydedilemedi. Lütfen daha sonra tekrar dene.');
+      }
+    }
+  }
+
+  sockets.on('connection', (ws, req) => {
+    const ip = req.socket.remoteAddress;
+    ws.alive = true;
+    ws.on('pong', () => { ws.alive = true; });
+    ws.on('error', () => ws.terminate());
+    ws.on('message', bytes => {
+      if (!allowed('events'+ip, 80, 10000)) return ws.close(4008);
+      let data;
+      try { data = JSON.parse(bytes.toString()); } catch { return; }
+      handle(ws, ip, data);
+    });
+    ws.on('close', () => {
+      if (!ws.person) return;
+      ws.person.socket = null;
+      ws.person.expires = Date.now() + 60000;
+      broadcast(roster());
+    });
+    send(ws, roster());
+  });
+
+  function pruneReports() {
+    try { reports(); } catch { console.warn('Şikâyet kayıtları temizlenemedi.'); }
+  }
+  pruneReports();
+  let ticks = 0;
+  const timer = setInterval(() => {
+    ticks++;
+    const now = Date.now();
+    for (const person of sessions.values()) {
+      if (person.expires <= now) remove(person);
+      for (const [id, time] of person.gifts) if (now - time > 3600000) person.gifts.delete(id);
+    }
+    if (dailyQuestion() !== question) {
+      question = dailyQuestion();
+      broadcast(roster());
+    }
+    if (ticks % 15) return;
+    for (const [key, times] of limits) if (now - times.at(-1) > 60000) limits.delete(key);
+    for (const ws of sockets.clients) {
+      if (!ws.alive) ws.terminate();
+      else { ws.alive = false; ws.ping(); }
+    }
+    if (ticks % 3600 === 0) pruneReports();
+  }, 1000);
+  sockets.on('close', () => clearInterval(timer));
+};

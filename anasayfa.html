@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dilek Kasabası | Bir dilek tut, ışıklar yansın.</title>
+  <meta name="description" content="Karlar altındaki Dilek Kasabası’nı keşfet. Mektuplar, hediyeler ve dileklerle yeni yıla birlikte geri sayalım.">
+  <link rel="icon" href="assets/tree.svg">
+  <link rel="stylesheet" href="styles/home.css">
+  <link rel="stylesheet" href="styles/sections.css">
+  <script defer src="scripts/sections.js"></script>
+  <script defer src="scripts/home.js"></script>
+</head>
+<body id="home">
+  <header>
+    <div class="bar">
+      <a class="brand" href="#home"><img src="assets/tree.svg" alt="">Dilek Kasabası</a>
+      <button id="toggle" aria-expanded="false" aria-controls="menu" aria-label="Menüyü aç veya kapat"><span></span></button>
+      <div id="menu">
+        <nav aria-label="Ana menü">
+          <a href="#home" aria-current="page">Ana Sayfa</a>
+          <a href="#world">Yılbaşı Dünyası</a>
+          <a href="#letters">Minik Mektuplar</a>
+          <a href="#book">Dilek Defterim</a>
+          <a href="somine.html">Şömine</a>
+        </nav>
+        <div class="account">
+          <button data-preview="Giriş Yap">Giriş Yap</button>
+          <button data-preview="Üye Ol" class="pill">Üye Ol</button>
+        </div>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section class="hero" aria-labelledby="title">
+      <div class="scene">
+        <img src="assets/village.webp" fetchpriority="high" alt="Karlı bir dağ kasabasında, evlerin arasında ışıl ışıl parlayan yılbaşı ağacı">
+        <div class="snow" aria-hidden="true"></div>
+      </div>
+      <div class="intro">
+        <div class="stars" aria-hidden="true">✦ <b>✧</b> ✦</div>
+        <h1 id="title">Bir dilek tut,<br><em>ışıklar yansın.</em></h1>
+        <p>Dileklerin, mektupların ve sevdiklerinle paylaşacağın sıcacık anlar için küçük bir dünya. Bu yılbaşını birlikte güzelleştirelim.</p>
+        <div class="actions">
+          <a class="pill primary" href="#world">Yılbaşı Dünyana Gir
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
+          </a>
+          <a class="pill secondary" href="#story">Masalı Keşfet
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
+          </a>
+        </div>
+      </div>
+    </section>
+    <section id="countdown" aria-labelledby="until">
+      <h2 id="until">Yeni Yıla Kalan Süre</h2>
+      <div role="timer" aria-labelledby="until">
+        <span><b>00</b>Gün</span>
+        <span><b>00</b>Saat</span>
+        <span><b>00</b>Dakika</span>
+        <span><b>00</b>Saniye</span>
+      </div>
+    </section>
+    <section id="world">
+      <h2>Yılbaşı Dünyanı Keşfet</h2>
+      <div class="cards"></div>
+    </section>
+    <section id="story">
+      <div class="keepsakes" aria-hidden="true">
+        <div class="art gifts"></div><div class="art book"></div><div class="art letters"></div>
+      </div>
+      <div>
+        <h2>Küçük dilekler, <em>güzel anılar.</em></h2>
+        <p>Bazı dilekler kâğıda dökülür, bazı mektuplar açılacağı günü bekler. Bazı anlar ise bir ömür kalbimizde kalır.</p>
+      </div>
+    </section>
+    <section id="advent">
+      <div class="stars" aria-hidden="true">✦ <b>✧</b> ✦</div>
+      <h2>Her gün küçük bir sürpriz.</h2>
+      <ol aria-label="Yılbaşı sürpriz takvimi önizlemesi"></ol>
+    </section>
+  </main>
+  <footer>
+    <a class="brand" href="#home"><img src="assets/tree.svg" alt="">Dilek Kasabası</a>
+    <p>Bir tutam yılbaşı sihriyle hazırlandı.</p>
+    <nav aria-label="Alt menü">
+      <a href="#home">Ana Sayfa</a><a href="#story">Hakkımızda</a>
+      <button data-preview="Gizlilik">Gizlilik</button><button data-preview="İletişim">İletişim</button>
+    </nav>
+    <small>© 2026 Dilek Kasabası</small>
+  </footer>
+  <dialog aria-labelledby="preview-title">
+    <img src="assets/tree.svg" alt="" width="52">
+    <h2 id="preview-title"></h2>
+    <p>Bu bölüm çok yakında hazır olacak.</p>
+    <form method="dialog"><button class="pill primary">Kasabaya Dön</button></form>
+  </dialog>
+</body>
+</html>

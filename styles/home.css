@@ -1,0 +1,113 @@
+@font-face{font-family:Cormorant;src:url(../assets/serif.ttf);font-weight:600;font-display:swap}
+@font-face{font-family:Cormorant;src:url(../assets/italic.ttf);font-weight:600;font-style:italic;font-display:swap}
+@font-face{font-family:DM;src:url(../assets/sans.ttf);font-weight:500;font-display:swap}
+
+:root {
+  --brown:#62534a;
+  --ink:#514239;
+  --pine:#516a54;
+  --rose:#a4675d;
+  --cream:#fffaf2;
+  --serif:Cormorant, Georgia, serif;
+}
+* { box-sizing:border-box }
+html { scroll-behavior:smooth; scroll-padding-top:24px }
+body { margin:0; background:var(--cream); color:var(--brown); font:500 16px/1.6 DM, sans-serif }
+h1,h2,h3,p { margin:0 }
+h1,h2,h3,.brand { font:600 1em/1.1 var(--serif); color:var(--ink); letter-spacing:-.025em }
+h2 { font-size:clamp(36px,3.6vw,56px); text-wrap:balance }
+em { color:var(--rose) }
+button,a { color:inherit; cursor:pointer; text-decoration:none; transition:.25s ease }
+button { padding:0; border:none; background:none; font:inherit }
+:focus-visible { outline:3px solid var(--rose); outline-offset:4px }
+header { position:relative; z-index:3; background:#fffaf4; border-bottom:1px solid #8762421a }
+.bar,.brand,#menu,nav,.account,.actions,.pill { display:flex; align-items:center }
+.bar { width:min(90%,1500px); margin:auto; height:82px; font-size:15px; justify-content:space-between }
+.brand { font-size:clamp(23px,1.85vw,30px); gap:9px; white-space:nowrap }
+.brand img { width:36px }
+#menu { flex:1 }
+nav { gap:clamp(20px,2.4vw,44px); margin:auto }
+nav a { position:relative }
+nav a:hover,button:hover,nav [aria-current] { color:var(--rose) }
+nav [aria-current]::after { content:""; position:absolute; inset:auto 4px -6px; height:2px; background:#ca9483; border-radius:100% }
+.account { gap:26px }
+.pill { justify-content:center; border-radius:40px; padding:10px 25px; background:#dce5d8; color:#415644; gap:12px }
+.pill:hover { transform:translateY(-2px); background:#cbdac5; color:#364736 }
+#toggle { display:none }
+
+.hero { position:relative; display:grid; align-items:center; min-height:max(500px,42.54vw); isolation:isolate; background:#fff3e4 }
+.scene,.snow { position:absolute; inset:0; overflow:hidden; z-index:-1 }
+.scene img { width:100%; height:100%; object-fit:cover; object-position:68% center }
+.scene::before,.scene::after { content:""; position:absolute; inset:0 }
+.scene::before { background:linear-gradient(90deg,transparent 23%,#fff2e395 37%,transparent 53%),linear-gradient(transparent 84%,var(--cream)) }
+.scene::after { background:radial-gradient(circle at 71.25% 9%,#ffeda6aa,transparent 5%); animation:glow 3s ease-in-out infinite alternate }
+.snow { z-index:0; pointer-events:none; container-type:size }
+.snow i { position:absolute; aspect-ratio:1; background:white; border-radius:50%; animation:fall linear infinite }
+@keyframes glow { from {opacity:.15} to {opacity:.85} }
+@keyframes fall { from {transform:translateY(-10px)} to {transform:translate(-42px,101cqh)} }
+.intro { margin:0 0 3vw 7.5%; padding:36px 0; width:40% }
+.stars { display:flex; align-items:center; gap:8px; color:#be8942; font-size:15px; margin-bottom:14px }
+.stars b { font:normal 34px/1 Georgia }
+.stars::before,.stars::after { content:""; height:1px; width:55px; background:linear-gradient(90deg,transparent,#cea468) }
+.stars::after { transform:rotate(180deg) }
+h1 { font-size:clamp(57px,5.15vw,98px); line-height:1.01; letter-spacing:-.038em }
+h1 em { font-size:1.08em }
+.intro p { max-width:26em; text-wrap:balance; font-size:clamp(16px,1.28vw,23px); margin:1.25em 0 1.65em; line-height:1.65 }
+.actions { gap:14px; font-size:clamp(14px,1.08vw,19px); white-space:nowrap }
+.actions .pill { padding:1em 1.5em; line-height:1.4 }
+.primary { background:var(--pine); color:white; box-shadow:0 6px 16px #444e3726 }
+.primary:hover { background:#405843; color:white }
+.secondary { background:#fff9f0ba; box-shadow:inset 0 0 0 1px #bd9984; color:var(--brown) }
+.secondary:hover { background:#fffaf2 }
+.actions svg { width:1.22em; stroke:currentColor; fill:none; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round }
+dialog { border:0; border-radius:24px; padding:36px; background:var(--cream); color:inherit; text-align:center }
+dialog::backdrop { background:#48322966 }
+dialog p { margin:16px auto 24px }
+dialog button { margin:auto }
+
+@media(max-width:1180px) {
+  .bar { width:94%; font-size:14px }
+  .bar nav { gap:18px }
+  .account { gap:16px; white-space:nowrap }
+  .account .pill { padding-inline:18px }
+  .intro { margin-left:5%; width:44% }
+  .actions .pill { padding:14px 16px; gap:7px }
+  .scene::before { background:linear-gradient(90deg,#fff3e6 5%,#fff3e6e8 35%,transparent 56%),linear-gradient(transparent 85%,var(--cream)) }
+}
+@media(max-width:1020px) {
+  .bar { height:70px; width:90% }
+  #toggle { display:grid; place-items:center; width:44px; height:44px }
+  #toggle span { width:24px; height:2px; background:var(--pine); box-shadow:0 -7px var(--pine),0 7px var(--pine) }
+  #menu { display:none; position:absolute; inset:100% 0 auto; padding:24px; background:var(--cream); box-shadow:0 16px 24px #50301b1a }
+  #toggle[aria-expanded=true] + #menu,#menu nav { display:flex; flex-direction:column; gap:22px; font-size:16px }
+  .intro { width:48% }
+  h1 { font-size:5.9vw }
+  .intro p { max-width:90% }
+  .scene::before { background:linear-gradient(90deg,#fff3e6 15%,#fff3e6ed 39%,transparent 63%),linear-gradient(transparent 86%,var(--cream)) }
+  .actions { gap:8px }
+  .actions .pill { padding-inline:12px }
+}
+@media(max-width:800px) {
+  .hero { display:flex; flex-direction:column }
+  .intro { width:100%; margin:0; text-align:center; padding:32px 14px 0 }
+  h1 { font-size:clamp(36px,10.6vw,66px) }
+  .intro p { max-width:420px; margin:18px auto 22px }
+  .stars,.actions { justify-content:center }
+  .scene { position:relative; order:2; width:100%; height:68vw; margin-top:4px }
+  .scene img { object-position:87% center }
+  .scene::before { background:linear-gradient(#fff3e4,transparent 12%,transparent 85%,var(--cream)) }
+  .scene::after { background:radial-gradient(circle at 62% 9%,#ffeeaa85,transparent 7%) }
+}
+@media(max-width:470px) {
+  .brand { font-size:21px; gap:5px }
+  .brand img { width:30px }
+  .bar { height:64px }
+  .actions { flex-direction:column; gap:10px }
+  .actions .pill { width:min(100%,270px) }
+  .intro p { font-size:15px; max-width:340px }
+}
+@media(prefers-reduced-motion:reduce) {
+  html { scroll-behavior:auto }
+  *,*::before,*::after { animation:none!important; transition:none!important }
+  .snow { display:none }
+}
