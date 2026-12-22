@@ -3,12 +3,16 @@
   "private": true,
   "scripts": {
     "start": "node server.js",
-    "test": "node --test"
+    "test": "node --test",
+    "db:setup": "powershell.exe -NoProfile -File server/setup-neon.ps1",
+    "db:migrate": "node server/village.js",
+    "db:check": "node server/database.js"
   },
   "engines": {
     "node": ">=20"
   },
   "dependencies": {
+    "pg": "^8.23.1",
     "ws": "^8.23.4"
   }
 }

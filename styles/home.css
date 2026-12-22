@@ -26,7 +26,7 @@ header { position:relative; z-index:3; background:#fffaf4; border-bottom:1px sol
 .brand { font-size:clamp(23px,1.85vw,30px); gap:9px; white-space:nowrap }
 .brand img { width:36px }
 #menu { flex:1 }
-nav { gap:clamp(20px,2.4vw,44px); margin:auto }
+nav { gap:clamp(16px,1.7vw,36px); margin:auto }
 nav a { position:relative }
 nav a:hover,button:hover,nav [aria-current] { color:var(--rose) }
 nav [aria-current]::after { content:""; position:absolute; inset:auto 4px -6px; height:2px; background:#ca9483; border-radius:100% }
@@ -74,7 +74,7 @@ dialog button { margin:auto }
   .actions .pill { padding:14px 16px; gap:7px }
   .scene::before { background:linear-gradient(90deg,#fff3e6 5%,#fff3e6e8 35%,transparent 56%),linear-gradient(transparent 85%,var(--cream)) }
 }
-@media(max-width:1020px) {
+@media(max-width:1130px) {
   .bar { height:70px; width:90% }
   #toggle { display:grid; place-items:center; width:44px; height:44px }
   #toggle span { width:24px; height:2px; background:var(--pine); box-shadow:0 -7px var(--pine),0 7px var(--pine) }

@@ -9,11 +9,15 @@ const types = {
   wav: 'audio/wav', webp: 'image/webp', svg: 'image/svg+xml', ttf: 'font/ttf'
 };
 
-function createServer() {
+const { village } = require('./server/village');
+function createServer(database) {
+  const download = require('./server/pdf-download')();
   const server = http.createServer((req, res) => {
+    if (req.url === '/defter-pdf' || req.url.startsWith('/defter-pdf/')) return download(req,res);
+    if (req.url.startsWith('/api/')) return api(req,res);
     const url = req.url.split('?')[0];
     const file = url === '/' ? 'anasayfa.html' : url.slice(1);
-    if (!/^(anasayfa|somine)\.html$|^(styles|assets|scripts)\/[\w-]+\.(js|css|webp|svg|ttf|wav)$/.test(file)) {
+    if (!/^(anasayfa|somine|orman|postane|defter)\.html$|^(styles|assets|scripts)\/[\w-]+\.(js|css|webp|svg|ttf|wav)$/.test(file)) {
       return res.writeHead(404).end();
     }
     fs.readFile(path.join(__dirname, file), (err, data) => {
@@ -26,6 +30,8 @@ function createServer() {
       res.end(data);
     });
   });
+
+  const api = village(server, database);
 
   // When LAN mode is enabled, accept loopback and the local Wi-Fi subnet only.
   if (process.env.WIFI_ROOM === '1') {

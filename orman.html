@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dilek Ormanı | Dilek Kasabası</title>
+  <meta name="description" content="Dilek Ormanı seni bekliyor. Dilek Kasabası’nda ağaçları keşfet ve bir yabancıya mektup yaz.">
+  <link rel="icon" href="assets/tree.svg">
+  <link rel="stylesheet" href="styles/home.css">
+  <link rel="stylesheet" href="styles/village.css">
+  <script defer src="scripts/village.js"></script>
+  <script defer src="scripts/navigation.js"></script>
+</head>
+<body class="orman">
+  <header>
+    <div class="bar">
+      <a class="brand" href="anasayfa.html#home"><img src="assets/tree.svg" alt="">Dilek Kasabası</a>
+      <button id="toggle" aria-expanded="false" aria-controls="menu" aria-label="Menüyü aç veya kapat"><span></span></button>
+      <div id="menu">
+        <nav aria-label="Ana menü">
+          <a href="anasayfa.html#home">Ana Sayfa</a>
+          <a href="anasayfa.html#world">Yılbaşı Dünyası</a>
+          <a href="orman.html" aria-current="page">Dilek Ormanı</a>
+          <a href="postane.html">Postane</a>
+          <a href="defter.html">Dilek Defterim</a>
+          <a href="somine.html">Şömine</a>
+        </nav>
+        <div class="account">
+          <button data-preview="Giriş Yap">Giriş Yap</button>
+          <button data-preview="Üye Ol" class="pill">Üye Ol</button>
+        </div>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section class="banner">
+      <div class="landscape" role="img" aria-label="Karlı patikada ışıklı dilek ağaçları ve minik bir tilki"></div>
+      <div class="welcome">
+        <h1>Dilek <em>Ormanı</em></h1>
+        <p>Her ağacın altında bir dilek saklı. Kendi ağacını dik, istersen dallarını kasabaya aç.</p>
+        <button class="primary pill" id="edit">Ağacım</button>
+      </div>
+    </section>
+    <section class="clearing">
+      <div class="line"><h2>Ormanda bir gezinti</h2><button id="refresh">Yenile ↻</button></div>
+      <p id="empty" hidden>Henüz ziyarete açık bir ağaç yok. İlk ışığı sen yakabilirsin.</p>
+      <div id="trees"></div>
+      <button class="pill" id="more" hidden>Daha fazla ağaç</button>
+    </section>
+    <dialog id="editor" aria-labelledby="editor-heading">
+      <button class="close" aria-label="Kapat">×</button>
+      <h2 id="editor-heading">Benim ağacım</h2>
+      <form id="plant">
+        <label>Ağacının adı<input required name="title" maxlength="34" placeholder="Örn. Kuzey Yıldızı"></label>
+        <fieldset><legend>Ağacının rengi</legend><div id="colors"></div></fieldset>
+        <label>Ağacının altına bir not bırak<textarea required name="note" maxlength="240" rows="3" placeholder="Yeni yıldan dileğim…"></textarea></label>
+        <label class="consent"><input type="checkbox" name="shared"> Ağacımı ve notumu herkese aç</label>
+        <small>Paylaşım kapalıyken ağacını yalnızca bu tarayıcıda görebilirsin. Çerezleri silersen düzenleme erişimini kaybedersin. Notuna kişisel bilgi yazma.</small>
+        <button class="primary pill">Kaydet</button>
+      </form>
+    </dialog>
+    <dialog id="visit" aria-labelledby="treeTitle">
+      <button class="close" aria-label="Kapat">×</button>
+      <div class="pine"></div>
+      <h2 id="treeTitle"></h2>
+      <p id="wish"></p>
+      <a href="postane.html">Postaneye uğra →</a>
+    </dialog>
+    <p id="status" role="status"></p>
+    <a class="cross" href="postane.html">Yılbaşı Postanesi →</a>
+  </main>
+  <dialog aria-labelledby="preview-title">
+    <img src="assets/tree.svg" alt="" width="52">
+    <h2 id="preview-title"></h2>
+    <p>Bu bölüm çok yakında hazır olacak.</p>
+    <form method="dialog"><button class="pill primary">Kasabaya Dön</button></form>
+  </dialog>
+</body>
+</html>

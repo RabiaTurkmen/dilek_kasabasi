@@ -75,8 +75,8 @@ article p { max-width:31ch; margin:auto; font-size:15px }
 .calendar { background-position-x:100% }
 article:nth-child(n+4) .art { width:min(75%,229px) }
 #book .art { width:min(85%,260px) }
-#fireplace { position:relative }
-#fireplace a::after { content:""; position:absolute; inset:0 }
+:is(#tree,#letters,#book,#fireplace) { position:relative }
+:is(#tree,#letters,#book,#fireplace) a::after { content:""; position:absolute; inset:0 }
 #story { display:flex; align-items:center; justify-content:center; gap:6%; padding:60px 6%; background:#f5e8df; isolation:isolate }
 #story h2 em { display:block }
 #story p { max-width:460px; margin-top:20px }

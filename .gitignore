@@ -1,3 +1,7 @@
 node_modules/
 private/
 *.log
+
+.env
+.env.*
+!.env.example
