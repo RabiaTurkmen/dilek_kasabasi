@@ -1,6 +1,20 @@
 const { randomUUID } = require('node:crypto');
 const { clean, reports } = require('./moderation');
 
+const animals = ['Tilki','Ayı','Tavşan','Geyik','Sincap','Baykuş'];
+const adjectives = ['Uykucu','Karlı','Neşeli','Meraklı','Gezgin','Minik','Sakin','Tatlı','Mutlu','Cesur','Şirin','Dalgın'];
+const nameKey = name => name.toLocaleLowerCase('tr').replace(/ı/g, 'i');
+
+function animalName(index, taken) {
+  const start = Math.floor(Math.random()*adjectives.length);
+  for (let i=0; ; i++) {
+    const adjective = adjectives[(start+i)%adjectives.length];
+    const round = Math.floor(i/adjectives.length);
+    const name = adjective + ' ' + animals[index] + (round ? ' ' + (round+1) : '');
+    if (!taken.has(nameKey(name))) return name;
+  }
+}
+
 const questions = [
   'Bugün seni gülümseten küçük bir şey neydi?',
   'Bu akşam hangi şarkıyı birlikte dinleyelim?',
@@ -65,16 +79,18 @@ module.exports = function createRoom(sockets) {
           person.socket.close(4001, 'Moved');
         }
       } else {
-        const name = clean(data.name, 20);
+        const avatar = Number.isInteger(data.avatar) && animals[data.avatar] ? data.avatar : 0;
+        const taken = new Set(Array.from(sessions.values(), p => p.key));
+        const name = data.auto === true ? animalName(avatar, taken) : clean(data.name, 20);
         if (!/^[\p{L}\p{N}][\p{L}\p{N} _-]{1,19}$/u.test(name)) {
           return error('Uygun bir takma ad seç. 2–20 harf, rakam, boşluk, tire veya alt çizgi kullanabilirsin.');
         }
-        const key = name.toLocaleLowerCase('tr').replace(/ı/g, 'i');
-        if ([...sessions.values()].some(p => p.key === key)) return error('Bu takma ad kullanımda. Başka bir ad dene.');
+        const key = nameKey(name);
+        if (taken.has(key)) return error('Bu takma ad kullanımda. Başka bir ad dene.');
         if (!allowed('join'+ip, 12, 60000)) return error('Biraz bekleyip tekrar katılabilirsin.');
         person = {
           id: randomUUID(), token: randomUUID(), key, name,
-          avatar: [0,1,2,3,4,5].includes(data.avatar) ? data.avatar : 0,
+          avatar,
           gifts: new Map(), last: '', lastTime: 0
         };
         sessions.set(person.token, person);

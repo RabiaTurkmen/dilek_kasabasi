@@ -9,70 +9,109 @@
   <link rel="stylesheet" href="styles/home.css">
   <link rel="stylesheet" href="styles/hearth.css">
   <script defer src="scripts/hearth.js"></script>
-  <script defer src="scripts/audio.js"></script>
+  <script defer src="scripts/audio.js?v=5"></script>
   <script defer src="scripts/fire.js"></script>
+  <script defer src="scripts/navigation.js"></script>
 </head>
 <body>
-  <header><div class="bar">
-    <a class="brand" href="anasayfa.html"><img src="assets/tree.svg" alt="">Dilek Kasabası</a>
-    <a href="anasayfa.html">← Ana Sayfa</a>
-  </div></header>
-  <main>
-    <div class="welcome">
-      <h1>Ateşin <em>Başında</em></h1>
-      <p>Dışarıda dünya ne kadar hızlı dönerse dönsün, burada zaman biraz daha yavaş akar. Kendine bir yer seç, ateşin sıcaklığına ve sohbete katıl.</p>
-    </div>
-    <div class="room">
-      <div class="lounge">
-        <div class="hearth">
-          <img src="assets/hearth.webp" alt="Karlı bir akşamda, iki koltuk arasında yanan şömine ve bir fincan sıcak çikolata">
-          <canvas width="480" height="380" aria-hidden="true"></canvas>
+  <header>
+    <div class="bar">
+      <a class="brand" href="anasayfa.html#home"><img src="assets/tree.svg" alt="">Dilek Kasabası</a>
+      <button id="toggle" aria-expanded="false" aria-controls="menu" aria-label="Menüyü aç veya kapat"><span></span></button>
+      <div id="menu">
+        <nav aria-label="Ana menü">
+          <a href="anasayfa.html#home">Ana Sayfa</a>
+          <a href="anasayfa.html#world">Yılbaşı Dünyası</a>
+          <a href="anasayfa.html#letters">Minik Mektuplar</a>
+          <a href="anasayfa.html#book">Dilek Defterim</a>
+          <a href="#room" aria-current="page">Şömine</a>
+        </nav>
+        <div class="account">
+          <button data-preview="Giriş Yap">Giriş Yap</button>
+          <button data-preview="Üye Ol" class="pill">Üye Ol</button>
         </div>
-        <section class="player" aria-label="Ortam sesleri">
-          <div class="track">
-            <button id="firePlay" aria-label="Şömine çıtırtısını oynat">▶</button>
-            <span>Şömine çıtırtısı</span>
-            <input id="fireVolume" type="range" aria-label="Şömine ses seviyesi" value="55">
-          </div>
-          <div class="track">
-            <button id="musicPlay" aria-label="Müziği oynat">▶</button>
-            <select id="track" aria-label="Müzik veya ortam sesi">
-              <option>Sakin piyano</option><option>Lo-fi</option><option>Caz</option>
-              <option>Hafif yağmur</option><option>Doğa sesleri</option>
-            </select>
-            <input id="musicVolume" type="range" aria-label="Müzik ses seviyesi" value="45">
-          </div>
-          <button id="mute" aria-pressed="false">Tümünü sustur</button>
-        </section>
-        <aside class="note">
-          <div><h2>Gecenin Sorusu</h2><p id="question">Gecenin sorusu geliyor…</p></div>
-          <button id="answer">Yanıtla ↗</button>
-        </aside>
       </div>
-      <section class="chat" aria-labelledby="chatTitle">
-        <div class="heading"><h2 id="chatTitle">Şömine Sohbeti</h2><button id="leave" hidden>Ayrıl</button></div>
-        <div id="status" role="status">Bağlanıyor…</div>
-        <div id="people" aria-label="Şömine başındakiler"></div>
-        <p id="hint" hidden>İkram etmek, susturmak veya şikâyet etmek için bir isme dokun.</p>
-        <form id="join">
-          <label for="name">Takma adın</label>
-          <input id="name" required minlength="2" maxlength="20" autocomplete="off" placeholder="Örn. Gece Yolcusu">
-          <fieldset><legend>Avatarın</legend><div id="avatars"></div></fieldset>
-          <button class="pill primary" disabled>Şömineye Katıl</button>
-          <p>İstersen katılmadan da ateşi ve müziği dinleyebilirsin.</p>
-        </form>
-        <div id="conversation" hidden>
-          <div id="messages" role="log" aria-label="Sohbet mesajları" tabindex="0"></div>
-          <button id="reply" hidden>Gecenin sorusuna yanıt veriyorsun ×</button>
-          <form id="compose">
-            <input id="message" maxlength="400" required autocomplete="off" aria-label="Mesaj" placeholder="Ateşin başına birkaç kelime bırak...">
-            <button class="pill primary" aria-label="Gönder">➤</button>
-          </form>
-        </div>
-        <p id="feedback" role="status"></p>
-        <small>Lütfen kişisel bilgilerini paylaşma. Şikâyet durumunda bildirilen kişinin adı ve son mesajı kaydedilir. 7 günü geçen kayıtlar düzenli olarak silinir.</small>
-      </section>
     </div>
+  </header>
+  <main id="room">
+    <section class="room" aria-labelledby="title">
+      <div class="hearth">
+        <img src="assets/hearth.webp" alt="Karlı bir akşamda iki koltuk arasında yanan şömine">
+        <canvas width="480" height="380" aria-hidden="true"></canvas>
+      </div>
+      <div class="toolbar">
+        <span id="status" role="status">Şömine başı</span>
+        <button id="leave" hidden>Ayrıl</button>
+        <button id="bell" hidden type="button" aria-label="Bildirim seslerini sustur" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10a7 7 0 0 1 14 0c0 5 2 5 2 7H3c0-2 2-2 2-7ZM9.5 20a3 3 0 0 0 5 0M12 2v1"/></svg>
+        </button>
+        <button id="ask" aria-label="Gecenin sorusu" title="Gecenin Sorusu" popovertarget="note">?</button>
+      </div>
+      <aside id="note" popover>
+        <button class="close" popovertarget="note" popovertargetaction="hide" aria-label="Kapat">×</button>
+        <h2>Gecenin Sorusu</h2>
+        <p id="question">Bugün seni gülümseten küçük bir şey neydi?</p>
+        <button id="answer">Yanıtla ↗</button>
+      </aside>
+      <div id="people" aria-label="Şömine başındakiler"></div>
+      <p id="hint" hidden>İkram etmek için bir isme dokun.</p>
+      <form id="join">
+        <h1 id="title">Ateşin <em>Başında</em></h1>
+        <p>Kendine bir yer seç, sohbete katıl ya da sadece ateşi dinle.</p>
+        <div class="naming">
+          <label for="name">Takma adın</label>
+          <label><input id="auto" type="checkbox"> Sistem belirlesin</label>
+        </div>
+        <div class="name-field">
+          <input id="name" required minlength="2" maxlength="20" autocomplete="off" placeholder="Örn. Gece Yolcusu">
+          <button id="reroll" type="button" hidden aria-label="Yeni bir takma ad öner" title="Yeni bir takma ad öner">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M20 4v6h-6M4 20v-6h6M4.5 8a8 8 0 0 1 15.5 2M19.5 16A8 8 0 0 1 4 14"/>
+            </svg>
+          </button>
+          <span id="suggestion" role="status"></span>
+        </div>
+        <fieldset><legend>Avatarın</legend><div id="avatars"></div></fieldset>
+        <div id="chat-guide">
+          <span aria-hidden="true">♡</span>
+          <span>Şömine başında birbirimize nazik ve saygılı davranalım. Herkes burada kendini rahat hissetsin.</span>
+        </div>
+        <button id="enter" aria-describedby="chat-guide" class="pill primary" disabled>Şömineye Katıl</button>
+      </form>
+      <div id="conversation" hidden>
+        <div id="messages" role="log" aria-label="Sohbet mesajları" tabindex="0"></div>
+        <button id="reply" hidden>Gecenin sorusuna yanıt veriyorsun ×</button>
+        <form id="compose">
+          <input id="message" maxlength="400" required autocomplete="off" aria-label="Mesaj" placeholder="Ateşin başına birkaç kelime bırak...">
+          <button class="pill primary" aria-label="Gönder">
+            <svg viewBox="0 0 24 24"><path d="m3 4 18 8-18 8 3-8zM6 12h15"/></svg>
+          </button>
+        </form>
+      </div>
+      <p id="soundStatus" role="status"></p>
+      <p id="feedback" role="status"></p>
+    </section>
+    <section class="player" aria-label="Ortam sesleri">
+      <div class="track">
+        <button id="firePlay" class="play" aria-label="Şömine çıtırtısını oynat" aria-pressed="false"></button>
+        <label for="fireVolume">Şömine çıtırtısı</label>
+        <input id="fireVolume" type="range" aria-label="Şömine ses seviyesi" value="55">
+      </div>
+      <div class="track">
+        <button id="prev" aria-label="Önceki parça"><svg viewBox="0 0 24 24"><path d="M5 5v14M19 5 8 12l11 7z"/></svg></button>
+        <button id="musicPlay" class="play" aria-label="Müziği oynat" aria-pressed="false"></button>
+        <button id="next" aria-label="Sonraki parça"><svg viewBox="0 0 24 24"><path d="M19 5v14M5 5l11 7-11 7z"/></svg></button>
+        <select id="track" aria-label="Müzik veya ortam sesi">
+          <option>Sakin piyano</option><option>Lo-fi</option><option>Caz</option>
+          <option>Hafif yağmur</option><option>Doğa sesleri</option>
+        </select>
+        <input id="musicVolume" type="range" aria-label="Müzik ses seviyesi" value="45">
+      </div>
+      <button id="mute" aria-pressed="false" aria-label="Tümünü sustur" title="Tümünü sustur">
+        <svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z"/><path class="waves" d="M16 8q4 4 0 8M19 5q7 7 0 14"/><path class="off" d="m16 9 6 6m0-6-6 6"/></svg>
+      </button>
+    </section>
+    <small>Lütfen kişisel bilgilerini paylaşma. Şikâyet halinde bildirilen kişinin adı ve son mesajı kaydedilir. 7 günü geçen kayıtlar düzenli olarak silinir.</small>
   </main>
   <dialog aria-labelledby="guest">
     <form method="dialog"><button class="close" aria-label="Kapat">×</button></form>
@@ -80,6 +119,12 @@
     <p>Ücretsiz bir içecek ısmarla</p>
     <div id="drinks"></div>
     <div class="options"><button id="silence">Sustur</button><button id="report">Şikâyet et</button></div>
+  </dialog>
+  <dialog aria-labelledby="preview-title">
+    <img src="assets/tree.svg" alt="" width="52">
+    <h2 id="preview-title"></h2>
+    <p>Bu bölüm çok yakında hazır olacak.</p>
+    <form method="dialog"><button class="pill primary">Kasabaya Dön</button></form>
   </dialog>
 </body>
 </html>

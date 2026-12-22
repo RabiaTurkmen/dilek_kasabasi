@@ -67,3 +67,19 @@ test('Odaya katılım, sohbet, ikram, teşekkür ve yenileme', async t => {
   renewed.send('leave');
   assert.equal((await a.read('left')).name,'Çınar');
 });
+
+test('Aynı avatarı seçen misafirlere benzersiz hayvan adları verilir', async t => {
+  const server = createServer().listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(() => server.close());
+  const names = new Set();
+  for (let i=0; i<6; i++) {
+    const guest = client('http://127.0.0.1:' + server.address().port, t);
+    await guest.read('list');
+    guest.send('join', { auto:true, avatar:5 });
+    const { name } = await guest.read('joined');
+    assert.match(name, / Baykuş$/);
+    names.add(name);
+  }
+  assert.equal(names.size, 6);
+});
