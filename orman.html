@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dilek Ormanı | Dilek Kasabası</title>
+  <meta name="description" content="Dilek Ormanı seni bekliyor. Dilek Kasabası’nda ağaçları keşfet ve bir yabancıya mektup yaz.">
+  <link rel="icon" href="assets/tree.svg">
+  <link rel="stylesheet" href="styles/home.css">
+  <link rel="stylesheet" href="styles/village.css?v=7">
+  <link rel="stylesheet" href="styles/tree.css?v=12">
+  <script defer src="scripts/gifts.js?v=12"></script>
+  <script defer src="scripts/tree-art.js?v=12"></script>
+  <script defer src="scripts/village.js?v=8"></script>
+  <script defer src="scripts/navigation.js?v=7"></script>
+</head>
+<body class="orman">
+  <header>
+    <div class="bar">
+      <a class="brand" href="anasayfa.html#home"><img src="assets/tree.svg" alt="">Dilek Kasabası</a>
+      <button id="toggle" aria-expanded="false" aria-controls="menu" aria-label="Menüyü aç veya kapat"><span></span></button>
+      <div id="menu">
+        <nav aria-label="Ana menü">
+          <a href="anasayfa.html#home">Ana Sayfa</a>
+          <a href="orman.html" aria-current="page">Dilek Ormanı</a>
+          <a href="postane.html">Postane</a>
+          <a href="defter.html">Dilek Defterim</a>
+          <a href="somine.html">Şömine</a>
+          <a href="filmler.html">Film Köşesi</a>
+        </nav>
+        <div class="account account-loading">
+          <button data-preview="Giriş Yap">Giriş Yap</button>
+          <button data-preview="Üye Ol" class="pill">Üye Ol</button>
+        </div>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section class="banner">
+      <div class="landscape" role="img" aria-label="Karlı patikada ışıklı dilek ağaçları ve minik bir tilki"></div>
+      <div class="welcome">
+        <h1>Dilek <em>Ormanı</em></h1>
+        <p>Her ağaç bir dileğin, her isim bir hikâyenin ışığını taşıyor.</p>
+        <button class="primary pill" id="random-gift">Rastgele bir ağaca hediye gönder</button>
+        <a class="cross" href="agacim.html">Ağaç atölyesine git →</a>
+      </div>
+    </section>
+    <section class="clearing">
+      <div class="line"><h2>Ormanda bir gezinti</h2><button id="refresh">Yenile ↻</button></div>
+      <p id="empty" hidden>Henüz ziyarete açık bir ağaç yok. İlk ışığı sen yakabilirsin.</p>
+      <div id="trees"></div>
+      <button class="pill" id="more" hidden>Daha fazla ağaç</button>
+    </section>
+    <dialog id="visit" aria-labelledby="treeTitle">
+      <button class="close" aria-label="Kapat">×</button>
+      <div id="visit-art"></div>
+      <p id="treeOwner" class="tree-owner"></p>
+      <h2 id="treeTitle"></h2>
+      <p id="wish"></p>
+      <button class="pill primary" id="gift-tree" type="button">Bu ağaca hediye gönder</button>
+      <p id="gift-status" role="status"></p>
+      <a href="postane.html">Postaneye uğra →</a>
+    </dialog>
+    <p id="status" role="status"></p>
+    <a class="cross" href="postane.html">Yılbaşı Postanesi →</a>
+  </main>
+  <dialog aria-labelledby="preview-title">
+    <img src="assets/tree.svg" alt="" width="52">
+    <h2 id="preview-title"></h2>
+    <p>Bu bölüm çok yakında hazır olacak.</p>
+    <form method="dialog"><button class="pill primary">Kasabaya Dön</button></form>
+  </dialog>
+</body>
+</html>

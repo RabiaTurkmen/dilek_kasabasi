@@ -7,9 +7,14 @@
   <meta name="description" content="Karlar altındaki Dilek Kasabası’nı keşfet. Mektuplar, hediyeler ve dileklerle yeni yıla birlikte geri sayalım.">
   <link rel="icon" href="assets/tree.svg">
   <link rel="stylesheet" href="styles/home.css">
-  <link rel="stylesheet" href="styles/sections.css">
-  <script defer src="scripts/sections.js"></script>
+  <link rel="stylesheet" href="styles/sections.css?v=9">
+  <link rel="stylesheet" href="styles/films.css?v=3">
+  <link rel="stylesheet" href="styles/iletisim.css">
+  <script defer src="scripts/iletisim.js"></script>
+  <script defer src="scripts/films.js?v=2"></script>
+  <script defer src="scripts/sections.js?v=9"></script>
   <script defer src="scripts/home.js"></script>
+  <script defer src="scripts/navigation.js?v=7"></script>
 </head>
 <body id="home">
   <header>
@@ -19,12 +24,13 @@
       <div id="menu">
         <nav aria-label="Ana menü">
           <a href="#home" aria-current="page">Ana Sayfa</a>
-          <a href="#world">Yılbaşı Dünyası</a>
-          <a href="#letters">Minik Mektuplar</a>
-          <a href="#book">Dilek Defterim</a>
+          <a href="orman.html">Dilek Ormanı</a>
+          <a href="postane.html">Postane</a>
+          <a href="defter.html">Dilek Defterim</a>
           <a href="somine.html">Şömine</a>
+          <a href="filmler.html">Film Köşesi</a>
         </nav>
-        <div class="account">
+        <div class="account account-loading">
           <button data-preview="Giriş Yap">Giriş Yap</button>
           <button data-preview="Üye Ol" class="pill">Üye Ol</button>
         </div>
@@ -73,18 +79,39 @@
         <p>Bazı dilekler kâğıda dökülür, bazı mektuplar açılacağı günü bekler. Bazı anlar ise bir ömür kalbimizde kalır.</p>
       </div>
     </section>
-    <section id="advent">
-      <div class="stars" aria-hidden="true">✦ <b>✧</b> ✦</div>
-      <h2>Her gün küçük bir sürpriz.</h2>
-      <ol aria-label="Yılbaşı sürpriz takvimi önizlemesi"></ol>
+    <section id="filmler" aria-labelledby="film-title">
+      <div class="stars" aria-hidden="true">✦
+        <svg viewBox="0 0 48 32" width="48" height="32">
+          <g transform="rotate(-12 24 16)" stroke="#af6454" stroke-width="1.4">
+            <path fill="#f7d6c6" d="M4 5H44V12a4 4 0 0 0 0 8v7H4v-7a4 4 0 0 0 0-8Z"/>
+            <path d="M34 5v22" stroke-dasharray="3 2"/>
+            <path fill="#af6454" stroke="none" d="M20 22Q8 14 15 11Q18 10 20 13Q22 10 25 11Q32 14 20 22"/>
+          </g>
+        </svg> ✦
+      </div>
+      <h2 id="film-title">Soğuk havaları <em>ısıtan filmler</em></h2>
+      <div class="film-shelf">
+        <ul id="film-list" tabindex="0" aria-label="Film önerileri"></ul>
+        <div class="film-controls">
+          <button class="film-arrow" aria-label="Önceki filmler" aria-controls="film-list" id="film-prev"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button class="pill primary" id="film-pick"><svg viewBox="0 0 24 24"><path d="M3 6h3c6 0 6 12 12 12h3m-3-3 3 3-3 3M3 18h3q2 0 4-3m4-6q2-3 4-3h3m-3-3 3 3-3 3"/></svg>Bana bir film seç</button>
+          <button class="film-arrow" aria-label="Sonraki filmler" aria-controls="film-list" id="film-next"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
+      </div>
+      <a class="film-all" href="filmler.html">Tüm filmleri gör <span aria-hidden="true">→</span></a>
+      <dialog id="film-detail" aria-labelledby="film-name">
+        <form method="dialog"><button aria-label="Kapat" autofocus>×</button></form>
+        <img alt="">
+        <div><h3 id="film-name"></h3><p></p><button class="pill" id="film-again">Başka bir film seç</button></div>
+      </dialog>
     </section>
   </main>
   <footer>
     <a class="brand" href="#home"><img src="assets/tree.svg" alt="">Dilek Kasabası</a>
     <p>Bir tutam yılbaşı sihriyle hazırlandı.</p>
     <nav aria-label="Alt menü">
-      <a href="#home">Ana Sayfa</a><a href="#story">Hakkımızda</a>
-      <button data-preview="Gizlilik">Gizlilik</button><button data-preview="İletişim">İletişim</button>
+      <a href="#home">Ana Sayfa</a><a href="filmler.html">Film Köşesi</a>
+      <button data-preview="Gizlilik">Gizlilik</button><button aria-controls="iletisim" aria-haspopup="dialog">İletişim</button>
     </nav>
     <small>© 2026 Dilek Kasabası</small>
   </footer>

@@ -1,0 +1,33 @@
+#iletisim {
+  width:min(92%,460px); max-height:90dvh; padding:0; overflow:auto;
+  background:linear-gradient(#fffdf8,var(--cream)); border:1px solid #f1dfc7;
+  box-shadow:0 24px 80px #42200f3b; overflow-wrap:anywhere;
+}
+#iletisim::backdrop { background:#36271d70; backdrop-filter:blur(5px) }
+#iletisim form button {
+  position:absolute; right:14px; top:14px; width:40px; height:40px; border-radius:50%;
+  background:#fffaf2ef; font:24px/1 DM,sans-serif; box-shadow:0 2px 12px #66351917;
+}
+.kart-manzara { height:clamp(116px,21vh,165px); background:#f4dec5 url(../assets/village.webp) 85% 55%/cover }
+.kart-muhur {
+  width:82px; height:82px; margin:-41px auto 0; border-radius:50%; background:var(--cream);
+  border:5px solid var(--cream); box-shadow:inset 0 0 0 1px #e0bf8e,0 5px 14px #75411d18;
+  display:grid; place-items:center;
+}
+.kart-muhur img { width:45px }
+.kart-metin { padding:15px clamp(20px,5vw,42px) 36px }
+.kart-etiket { font-size:12px; letter-spacing:.19em; color:#975b30 }
+#iletisim h2 { margin:9px auto 0; font-size:clamp(33px,6vw,45px) }
+.kart-unvan { color:var(--rose); font:italic 600 23px/1.25 var(--serif); margin-top:6px }
+#iletisim p { font-size:15px; line-height:1.7; margin:16px auto 23px; text-wrap:pretty; white-space:pre-line }
+#iletisim :is(p,.kart-unvan):empty { display:none }
+.kart-link {
+  display:inline-flex; gap:10px; align-items:center; justify-content:center; padding:12px 24px;
+  font-size:15px; border-radius:32px; background:var(--pine); color:white; margin-top:4px;
+}
+.kart-link[href]:hover { background:#3d5643; box-shadow:0 5px 18px #32443124 }
+.kart-link[aria-disabled] { background:#e3eade; color:#435844; cursor:default }
+@media(prefers-reduced-motion:no-preference) {
+  #iletisim[open] { animation:kart-ac .32s ease-out }
+  @keyframes kart-ac { from { opacity:0; transform:translateY(12px) } }
+}

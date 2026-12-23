@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Yılbaşı Postanesi | Dilek Kasabası</title>
+  <meta name="description" content="Yılbaşı Postanesi seni bekliyor. Dilek Kasabası’nda ağaçları keşfet ve bir yabancıya mektup yaz.">
+  <link rel="icon" href="assets/tree.svg">
+  <link rel="stylesheet" href="styles/home.css">
+  <link rel="stylesheet" href="styles/village.css">
+  <script defer src="scripts/village.js?v=7"></script>
+  <script defer src="scripts/navigation.js?v=7"></script>
+</head>
+<body class="postane">
+  <header>
+    <div class="bar">
+      <a class="brand" href="anasayfa.html#home"><img src="assets/tree.svg" alt="">Dilek Kasabası</a>
+      <button id="toggle" aria-expanded="false" aria-controls="menu" aria-label="Menüyü aç veya kapat"><span></span></button>
+      <div id="menu">
+        <nav aria-label="Ana menü">
+          <a href="anasayfa.html#home">Ana Sayfa</a>
+          <a href="orman.html">Dilek Ormanı</a>
+          <a href="postane.html" aria-current="page">Postane</a>
+          <a href="defter.html">Dilek Defterim</a>
+          <a href="somine.html">Şömine</a>
+          <a href="filmler.html">Film Köşesi</a>
+        </nav>
+        <div class="account account-loading">
+          <button data-preview="Giriş Yap">Giriş Yap</button>
+          <button data-preview="Üye Ol" class="pill">Üye Ol</button>
+        </div>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section class="banner">
+      <div class="landscape" role="img" aria-label="Karlar içinde ışıklı bir postane ve kırmızı posta kutusu"></div>
+      <div class="welcome">
+        <h1>Yılbaşı <em>Postanesi</em></h1>
+        <p>Hiç tanımadığın birinin gününü birkaç satırla güzelleştir. Belki bir yabancı da senin için bir şeyler yazmıştır.</p>
+        <a href="#writer" class="pill primary">Mektup yaz ↓</a>
+      </div>
+    </section>
+    <div class="desks">
+      <form id="writer">
+        <h2>Sevgili yabancı,</h2>
+        <label for="body">Mektubunu başka bir ziyaretçi açacak. Adını ve iletişim bilgilerini paylaşma.</label>
+        <textarea required rows="5" id="body" maxlength="800" placeholder="Bugün sana söylemek istediğim bir şey var…"></textarea>
+        <div class="line"><small id="count">0 / 800</small><button class="primary pill">Mektubu gönder</button></div>
+      </form>
+      <section class="mailbox">
+        <div class="envelope"></div>
+        <h2>Posta kutusu</h2>
+        <p>Her seferinde bir mektup açabilirsin. Açtığın anda kutudan silinir. Kapatırsan veya bağlantın koparsa tekrar okuyamazsın.</p>
+        <button class="pill" id="read">Bir mektup aç</button>
+      </section>
+    </div>
+    <dialog id="letter" aria-labelledby="letterTitle">
+      <h2 id="letterTitle">Bir yabancıdan…</h2>
+      <p id="paper"></p>
+      <small>Bu mektup kapatılınca kaybolacak.</small>
+      <button class="close pill primary">Mektubu kapat</button>
+    </dialog>
+    <p id="status" role="status"></p>
+    <a class="cross" href="orman.html">Dilek Ormanı →</a>
+  </main>
+  <dialog aria-labelledby="preview-title">
+    <img src="assets/tree.svg" alt="" width="52">
+    <h2 id="preview-title"></h2>
+    <p>Bu bölüm çok yakında hazır olacak.</p>
+    <form method="dialog"><button class="pill primary">Kasabaya Dön</button></form>
+  </dialog>
+</body>
+</html>

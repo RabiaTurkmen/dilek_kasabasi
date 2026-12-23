@@ -1,0 +1,87 @@
+body { background:#f2dec6 }
+main { position:relative; isolation:isolate; padding:clamp(32px,5vh,72px) 0; min-height:calc(100svh - 82px); display:grid; align-items:center }
+main::before { content:""; position:fixed; inset:64px 0 0; background:url(../assets/desk.webp) center/100% 100% no-repeat; z-index:-1 }
+.sheet {
+  margin:auto; width:min(56%,800px); min-width:560px; position:relative;
+  background:linear-gradient(95deg,#f7edda 0,#fffaf1 5%,#fffcf5 75%,#fff8eb);
+  border:1px solid #e1c5a0; border-radius:8px 22px 22px 8px;
+  box-shadow:0 3px #f1dfc9,0 4px #d2b599,0 8px #ffefd8,0 10px #b58c6e,0 18px 42px #63361236;
+  padding-block:34px 28px; padding-inline:clamp(42px,4.5vw,72px);
+}
+.sheet::before { content:""; position:absolute; inset:8px; border:1px solid #d5b38966; border-radius:5px 16px 16px 5px; pointer-events:none }
+.sheet::after { content:""; position:absolute; right:9%; top:-1px; width:32px; height:62px; background:linear-gradient(90deg,#a86257,#ce9185 15%,#bd8071 87%,#9e6153); clip-path:polygon(0 0,100% 0,100% 100%,50% 77%,0 100%) }
+.ornament { display:flex; align-items:center; justify-content:center; gap:12px; color:#c2965f; font-size:13px }
+.ornament::before,.ornament::after { content:""; height:1px; width:54px; background:#dbbd91 }
+.ornament img { width:33px }
+h1 { font-size:clamp(48px,4.6vw,72px); text-align:center; margin:12px 0 10px }
+.intro-text,#notice { text-align:center; text-wrap:balance }
+.intro-text { color:#756358; font-size:16px }
+ol { padding:0; margin:26px 0; list-style:none; counter-reset:item }
+li { counter-increment:item; display:flex; align-items:flex-start; gap:10px; border-bottom:1px solid #ddc8ab; padding:9px 0 }
+li::before { content:counter(item,decimal-leading-zero); color:var(--rose); font:italic 600 25px/42px var(--serif); min-width:34px }
+textarea { flex:1; display:block; resize:none; min-width:0; border:0; color:var(--ink); background:transparent; font:500 17px/1.65 DM,sans-serif; padding:7px 0; overflow:hidden; outline:none }
+textarea::placeholder { color:#958574; font:italic 600 22px/1.25 var(--serif) }
+li:focus-within { border-color:var(--pine); box-shadow:0 1px var(--pine) }
+li button { font:24px/42px sans-serif; width:36px; color:#9b6b60; border-radius:50% }
+li button:hover { background:#f7e6dc }
+.tools,#add { display:flex; align-items:center; gap:14px }
+#add { color:var(--pine); gap:7px; min-height:46px }
+#add span { font-size:22px }
+#undo { color:var(--rose); text-decoration:underline }
+#export { margin-left:auto; font-size:15px; min-height:46px }
+#export:disabled { cursor:default; background:#dee5d6; color:#526153; transform:none; box-shadow:none }
+#export svg { width:18px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round }
+#notice { color:#79695e; margin-top:18px; font-size:13px }
+.print-text,.signature { display:none }
+@media screen and (max-width:1000px) {
+  main::before { background-size:100% auto; background-position:center top; background-repeat:no-repeat; mask-image:linear-gradient(black 0 33vw,transparent 62vw) }
+  .sheet { width:74%; min-width:0; padding:30px 36px }
+}
+@media screen and (max-width:720px) {
+  main { padding:66px 0 54px; align-items:start }
+  main::before { inset:54px 0 0 }
+  main::after { content:""; position:fixed; inset:55% 0 0; background:url(../assets/desk.webp) center bottom/100% auto no-repeat; mask-image:linear-gradient(transparent,black); z-index:-1 }
+  .sheet { width:92%; padding:25px 22px }
+  .sheet::after { width:22px; height:42px }
+  h1 { font-size:clamp(35px,10vw,48px) }
+  .intro-text { font-size:14px }
+  ol { margin:18px 0 }
+  li { gap:4px; padding:6px 0 }
+  li::before { min-width:28px; font-size:21px }
+  textarea { font-size:16px }
+  .tools { flex-wrap:wrap; justify-content:center; gap:6px 20px }
+  #export { width:100%; margin:0 }
+}
+.print-paper { display:none }
+@page { size:A4; margin:0 }
+@media print {
+  /* Repeat the artwork even when the browser omits background graphics. */
+  .print-paper { display:block; position:fixed; inset:0; width:100%; height:100% }
+  html,body,main { background:transparent; margin:0; padding:0; display:block; min-height:0 }
+  header,dialog,.tools,#notice,.intro-text,main::before,.sheet::before,.sheet::after,
+  li.blank,li textarea,li button { display:none!important }
+  .sheet { width:100%; min-width:0; padding:43mm 29mm 39mm; box-decoration-break:clone; -webkit-box-decoration-break:clone; border:none; box-shadow:none; background:none }
+  .ornament { margin-top:-27mm }
+  ol { margin:0 }
+  h1 { font-size:36pt; margin-bottom:8mm }
+  li { display:block; position:relative; padding:4mm 0 4mm 14mm; break-inside:avoid }
+  li::before { position:absolute; left:0; line-height:1.3 }
+  .print-text { display:block; white-space:pre-wrap; overflow-wrap:anywhere; font-size:12pt }
+  .signature { display:block; margin-top:4mm; text-align:center; font:italic 600 17pt var(--serif); color:var(--pine); break-before:avoid }
+}
+#pdf-actions:not([hidden]) { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:16px; margin:auto }
+#pdf-actions a, #pdf-share { display:inline-flex; align-items:center; min-height:44px }
+#pdf-share[hidden], #export[hidden] { display:none }
+#pdf-open, #pdf-share { color:var(--pine); text-decoration:underline }
+#pdf-actions [hidden], #pdf-actions a[hidden] { display:none }
+#pdf-preview { min-height:44px; color:var(--pine); text-decoration:underline }
+#pdf-view { margin:16px auto 0; max-width:460px }
+#pdf-view canvas { display:block; width:100%; box-shadow:0 3px 14px #63361226 }
+#pdf-pages:not([hidden]) { display:flex; align-items:center; justify-content:space-between; font-size:14px }
+#pdf-pages button { min-height:44px; color:var(--pine) }
+#pdf-pages button:disabled { opacity:.45 }
+@media print { #pdf-view { display:none } }
+#pdf-actions { scroll-margin-top:90px }
+#pdf-info { text-align:center; font-size:14px; color:var(--brown); margin-top:12px }
+#pdf-actions #pdf-prepare[hidden] { display:none }
+@media print { #pdf-info { display:none } }

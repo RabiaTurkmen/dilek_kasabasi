@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dilek Defterim | Dilek Kasabası</title>
+  <meta name="description" content="Yeni yıl dileklerini kendi defterine yaz, düzenle ve PDF olarak sakla.">
+  <link rel="icon" href="assets/tree.svg">
+  <link rel="stylesheet" href="styles/home.css">
+  <link rel="stylesheet" href="styles/defter.css?v=5">
+  <script defer src="scripts/defter-pdf.js?v=5"></script>
+  <script defer src="scripts/defter.js?v=5"></script>
+  <script defer src="scripts/navigation.js?v=7"></script>
+</head>
+<body class="journal">
+  <header>
+    <div class="bar">
+      <a class="brand" href="anasayfa.html#home"><img src="assets/tree.svg" alt="">Dilek Kasabası</a>
+      <button id="toggle" aria-expanded="false" aria-controls="menu" aria-label="Menüyü aç veya kapat"><span></span></button>
+      <div id="menu">
+        <nav aria-label="Ana menü">
+          <a href="anasayfa.html#home">Ana Sayfa</a>
+          <a href="orman.html">Dilek Ormanı</a>
+          <a href="postane.html">Postane</a>
+          <a href="defter.html" aria-current="page">Dilek Defterim</a>
+          <a href="somine.html">Şömine</a>
+          <a href="filmler.html">Film Köşesi</a>
+        </nav>
+        <div class="account account-loading">
+          <button data-preview="Giriş Yap">Giriş Yap</button>
+          <button data-preview="Üye Ol" class="pill">Üye Ol</button>
+        </div>
+      </div>
+    </div>
+  </header>
+  <img class="print-paper" src="assets/defter-paper.webp" alt="" fetchpriority="low">
+  <main>
+    <section class="sheet" aria-labelledby="title">
+      <div class="ornament" aria-hidden="true">✦ <img src="assets/tree.svg" alt=""> ✦</div>
+      <div class="signature">Dilek Kasabası</div>
+      <h1 id="title">Dilek <em>Defterim</em></h1>
+      <p class="intro-text">Yeni yılda nelerin gerçek olmasını dilersin?</p>
+      <ol id="wishes" aria-label="Dileklerim"></ol>
+      <div class="tools">
+        <button id="add"><span aria-hidden="true">＋</span> Dilek ekle</button>
+        <button id="undo" hidden>Geri al</button>
+        <button id="export" class="pill primary" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+          PDF olarak kaydet
+        </button>
+        <div id="pdf-actions" hidden>
+          <button id="pdf-preview" aria-controls="pdf-view" hidden>Önizle</button>
+          <a id="pdf-open" target="_blank" rel="noopener">PDF’yi aç</a>
+          <button id="pdf-prepare" class="pill primary" hidden>İndirme bağlantısı oluştur</button>
+          <a id="pdf-download" class="pill primary" download="Dilek-Defterim.pdf">PDF’yi indir</a>
+          <button id="pdf-share" hidden>Paylaş</button>
+        </div>
+      </div>
+      <p id="pdf-info" role="status" hidden></p>
+      <div id="pdf-view" hidden>
+        <canvas aria-label="PDF sayfası"></canvas>
+        <div id="pdf-pages">
+          <button id="pdf-back">‹ Önceki</button>
+          <span aria-live="polite"></span>
+          <button id="pdf-next">Sonraki ›</button>
+        </div>
+      </div>
+      <p id="notice" role="status">Dileklerin yalnızca bu tarayıcıda saklanır.</p>
+    </section>
+  </main>
+  <dialog aria-labelledby="preview-title">
+    <img src="assets/tree.svg" alt="" width="52">
+    <h2 id="preview-title"></h2>
+    <p>Bu bölüm çok yakında hazır olacak.</p>
+    <form method="dialog"><button class="pill primary">Kasabaya Dön</button></form>
+  </dialog>
+</body>
+</html>

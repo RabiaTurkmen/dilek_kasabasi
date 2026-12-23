@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dilek Ağacım | Dilek Kasabası</title>
+  <meta name="description" content="Kendi dilek ağacını süsle ve arkadaşlarınla paylaş.">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="assets/tree.svg">
+  <link rel="stylesheet" href="styles/home.css">
+  <link rel="stylesheet" href="styles/village.css?v=4">
+  <link rel="stylesheet" href="styles/tree.css?v=16">
+  <script defer src="scripts/gifts.js?v=12"></script>
+  <script defer src="scripts/tree-art.js?v=12"></script>
+  <script defer src="scripts/tree.js?v=16"></script>
+  <script defer src="scripts/navigation.js?v=10"></script>
+</head>
+<body class="studio">
+  <header>
+    <div class="bar">
+      <a class="brand" href="anasayfa.html#home"><img src="assets/tree.svg" alt="">Dilek Kasabası</a>
+      <button id="toggle" aria-expanded="false" aria-controls="menu" aria-label="Menüyü aç veya kapat"><span></span></button>
+      <div id="menu">
+        <nav aria-label="Ana menü">
+          <a href="anasayfa.html#home">Ana Sayfa</a>
+          <a href="anasayfa.html#world">Yılbaşı Dünyası</a>
+          <a href="orman.html">Dilek Ormanı</a>
+          <a href="postane.html">Postane</a>
+          <a href="defter.html">Dilek Defterim</a>
+          <a href="somine.html">Şömine</a>
+          <a href="filmler.html">Film Köşesi</a>
+        </nav>
+        <div class="account account-loading"></div>
+      </div>
+    </div>
+  </header>
+  <main>
+    <p id="tree-loading" role="status">Ağaç hazırlanıyor…</p>
+    <button id="tree-retry" class="pill" hidden>Tekrar dene</button>
+    <section id="workshop" hidden>
+      <div class="easel">
+      <div class="stage" id="stage">
+        <div class="snow" aria-hidden="true"></div>
+        <div class="tree-sign">
+          <h1 id="tree-title">Dilek Ağacım</h1>
+          <p id="tree-owner" hidden></p>
+        </div>
+        <div id="art"></div>
+        <div id="branch-picker" hidden>
+          <span role="status">Hediyeni asmak için bir dal seç.</span>
+          <button class="pill" id="cancel-hang">Vazgeç</button>
+        </div>
+        <section id="inbox" hidden aria-label="Gelen hediyeler">
+          <div class="gift-side" id="gifts-left"></div>
+          <div class="gift-side" id="gifts-right"></div>
+          <div class="gift-bar"><span id="gift-count" role="status"></span><button id="refresh-gifts" aria-label="Hediyeleri yenile">↻</button></div>
+        </section>
+        <div class="wish-card">
+          <p id="tree-note">Yeni yılın ilk dileği senin olsun.</p>
+        </div>
+      </div>
+          <fieldset id="decor" hidden><legend>Süs kutusu</legend><div id="tools"></div>
+            <small>Bir süs seçip ağacın dallarına dokun. Aynı süse tekrar dokunarak kaldırabilirsin.</small>
+            <button type="button" id="shuffle">Rastgele süsle</button>
+            <button type="button" id="undo-art" disabled>Geri al</button>
+            <button type="button" id="clear">Süsleri kaldır</button>
+          </fieldset>
+      </div>
+      <div id="setup">
+        <div class="stars" aria-hidden="true">✦ <b>✧</b> ✦</div>
+        <h2 id="studio-title">Ağaç <em>Atölyesi</em></h2>
+        <p id="gate" hidden>Ağacını süslemek ve paylaşmak için giriş yap.</p>
+        <button class="primary pill" id="invite-gift" hidden>Hediye gönder</button>
+        <button class="primary pill" id="edit-tree" aria-controls="plant" aria-expanded="false" hidden>Ağacımı düzenle</button>
+        <button class="primary pill" id="enter" hidden>Giriş yap</button>
+        <a href="agacim.html" id="own" class="pill primary" hidden>Kendi ağacını oluştur</a>
+        <button class="pill" id="claim" hidden>Eski ağacımı hesabıma taşı</button>
+        <form id="plant" hidden method="dialog">
+          <h3>Yeni yıl dileğin</h3><label>Ağacının adı<input required name="title" maxlength="34" placeholder="Örn. Kuzey Yıldızı"></label>
+          <label>Dileğin<textarea required name="note" maxlength="240" rows="2" placeholder="Yeni yıldan dileğim…"></textarea></label>
+          <small>Gerçek adını, iletişim bilgilerini ve özel bilgilerini yazma.</small>
+          <h3>Renk ve ışık</h3><div class="design-row">
+            <label>Çam rengi<select name="style"><option>Çam yeşili</option><option>Buz mavisi</option><option>Gül kurusu</option><option>Lavanta</option></select></label>
+            <label>Manzara<select name="scene"><option>Karlı köy</option><option>Gün batımı</option><option>Kış gecesi</option></select></label>
+            <label>Tepe süsü<select name="top"><option>Altın yıldız</option><option>Kurdele</option><option>Süssüz</option></select></label>
+            <label>Işıklar<select name="lights"><option>Bal rengi</option><option>Rengârenk</option><option>Kapalı</option></select></label>
+          </div>
+
+          <label class="consent"><input type="checkbox" name="shared"> Ağacımı ve dileğimi ormanda herkese göster</label>
+          <button class="primary pill" id="save">Ağacımı kaydet</button>
+          <button type="button" class="danger" id="remove-tree" hidden>Ağacı sil</button>
+        </form>
+        <section id="sharing" hidden>
+          <h3>Arkadaşlarımla paylaş</h3>
+          <p>Bağlantıyı alanlar giriş yapmadan ağacını ve dileğini görebilir. Ağacını ormanda paylaşman gerekmez.</p>
+          <button class="pill" id="create-link">Bağlantı oluştur</button>
+          <div id="link-tools" hidden>
+            <input id="url" readonly aria-label="Paylaşım bağlantısı">
+            <small id="local"></small>
+            <button type="button" id="copy"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M8 8H20V21H8ZM4 16V3H16"/></svg>Kopyala</button>
+            <button type="button" id="send-link"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 15V2M7 7L12 2L17 7M5 11H3V21H21V11H19"/></svg>Paylaş</button>
+            <button type="button" id="disable-link">Bağlantıyı kapat</button>
+          </div>
+        </section>
+        <a class="cross" href="orman.html">Dilek Ormanı’nı gez →</a>
+      </div>
+    </section>
+    <p id="status" role="status"></p>
+    <dialog id="gift-letter" aria-labelledby="gift-title">
+      <button class="close" aria-label="Kapat">×</button>
+      <div id="gift-icon"></div>
+      <h2 id="gift-title">Sana bir <em>not var</em></h2>
+      <p id="gift-message"></p>
+      <p id="gift-sender"></p>
+      <div class="gift-actions">
+        <button class="primary pill" id="hang">Ağaca as</button>
+        <button class="pill" id="unhang" hidden>Ağaçtan indir</button>
+      </div>
+    </dialog>
+    <dialog id="membership" aria-labelledby="member-heading">
+      <button class="close" aria-label="Kapat">×</button>
+      <img src="assets/tree.svg" alt="" width="40">
+      <h2 id="member-heading">Giriş yap</h2>
+      <p id="member-intro"></p>
+      <details id="privacy">
+        <summary>Üyelik ve ağaç için aydınlatma metni</summary>
+        <p id="controller"></p>
+        <p>Form üzerinden rumuzunu, parola özetini ve ağacını üyelik hizmetini sunmak için işleriz. Hesap ve ağacın sen silene kadar tutulur. Parolan düz metin olarak saklanmaz.</p>
+        <p>Oturumu doğrulamak için zorunlu bir çerez ve sunucuda özeti kullanılır. Oturum en fazla 7 gün sürer. Yeni giriş önceki oturumu kapatır. IP adresi istek sınırı için kısa süreli olarak bellekte işlenir.</p>
+        <p>Hizmetin yürütülmesi için sözleşmenin kurulması ve ifası, kötüye kullanımı önlemek için meşru menfaat hukuki sebepleri esas alınır. Paylaşmayı seçersen rumuzun, ağacının adı, süslemelerin ve notun tüm ziyaretçilere görünür. Arkadaş bağlantısı açarsan bağlantıyı bilen herkes ağacını ve notunu okuyabilir. Her iki paylaşımı ayrı ayrı kapatabilirsin. Hediye notlarını ve isteğe bağlı gönderen ismini yalnızca ağaç sahibi görebilir. Ağacın silindiğinde hediyeler de silinir.</p>
+        <p>Veriler veritabanı hizmeti için Neon’a (Frankfurt, Almanya) aktarılır. Silinen kayıtlar sağlayıcının yedeklerinde saklama süresi dolana kadar kalabilir.</p>
+        <p>KVKK m. 11 kapsamında bilgi isteme, aktarılan tarafları öğrenme, düzeltme, silme veya yok etme, işlemlerin alıcılara bildirilmesini isteme, otomatik analiz sonucuna itiraz ve zarar giderimi hakların için veri sorumlusuna başvurabilirsin.</p>
+      </details>
+      <form id="credentials" method="dialog">
+        <label>Rumuz<input id="alias" type="text" autocomplete="username" required maxlength="24" autocapitalize="none" spellcheck="false" placeholder="tilki-123456" minlength="3"></label>
+        <label>Parola<input id="password" type="password" required minlength="15" maxlength="128" autocomplete="current-password"></label>
+        <small id="password-help">15–128 karakter kullan. Rumuzunu ve parolanı güvenli bir yere kaydet. E-posta almadığımız için parola sıfırlama yok.</small>
+        <button class="pill primary" id="authenticate">Giriş yap</button>
+      </form>
+      <button id="switch-mode"></button>
+      <div id="manage" hidden>
+        <button class="pill primary" id="go-tree">Ağacıma git</button>
+        <button class="pill" id="logout">Çıkış yap</button>
+        <details>
+          <summary>Hesabımı sil</summary>
+          <p>Hesabın ve ona bağlı ağacın silinecek. Bu işlem geri alınamaz.</p>
+          <form method="dialog" id="erase">
+            <label>Parolan<input type="password" id="confirm-password" required autocomplete="current-password" maxlength="128"></label>
+            <button class="danger">Hesabımı ve ağacımı kalıcı olarak sil</button>
+          </form>
+        </details>
+      </div>
+    </dialog>
+  </main>
+  <dialog aria-labelledby="preview-title">
+    <img src="assets/tree.svg" alt="" width="52">
+    <h2 id="preview-title"></h2>
+    <p>Bu bölüm çok yakında hazır olacak.</p>
+    <form method="dialog"><button class="pill primary">Kasabaya Dön</button></form>
+  </dialog>
+</body>
+</html>
