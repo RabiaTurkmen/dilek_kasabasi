@@ -18,7 +18,8 @@
     ['thevow', 'The Vow', 'Bir kazanın ardından Paige, eşi Leo’yla geçirdiği yılları hatırlamaz. Leo, birlikte kurdukları hayatı ona en başından anlatmaya başlar.'],
     ['shopaholic', 'Confessions of a Shopaholic', 'Rebecca’nın gözü bir vitrindeki yeşil atkıda, aklıysa biriken borçlarında. Tam da bu sırada bir finans dergisinde okurlarına para biriktirmeyi anlatmaya başlar.'],
     ['voicemailsforisabelle', 'Voicemails for Isabelle', 'Jill, kız kardeşi Isabelle’i kaybettikten sonra da ona gününü anlatmaktan vazgeçemez. Komik anılarını ve sırlarını sesli mesajlara sığdırır. Oysa artık hattın diğer ucunda Austin’de yaşayan bir yabancı vardır.'],
-    ['nottinghill', 'Notting Hill', 'Londra’da küçük bir seyahat kitabevi işleten William’ın kapısından bir gün film yıldızı Anna Scott girer. Dökülen bir bardak portakal suyu yollarını yeniden kesiştirince ikili, kameraların uzağında birbirini tanımaya başlar.']
+    ['nottinghill', 'Notting Hill', 'Londra’da küçük bir seyahat kitabevi işleten William’ın kapısından bir gün film yıldızı Anna Scott girer. Dökülen bir bardak portakal suyu yollarını yeniden kesiştirince ikili, kameraların uzağında birbirini tanımaya başlar.'],
+    ['whileyouweresleeping', 'While You Were Sleeping', 'Noel sabahı Lucy, hayatını kurtardığı Peter’ın nişanlısı sanılır. Bir anda kendini kalabalık bir aile sofrasında bulan Lucy’nin kalbi, Peter’ın kardeşi Jack için çarpmaya başlar.']
   ];
   const list = document.querySelector('#film-list');
   const detail = document.querySelector('#film-detail');
