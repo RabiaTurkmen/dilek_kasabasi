@@ -151,11 +151,12 @@ async function members({req,res,query,reply,fail,limit,data,owner,validText}) {
     if (!title || !note || /(?:\d\D*){7}/u.test(title+' '+note) ||
         ![0,1,2,3].includes(data.style) || typeof data.shared !== 'boolean')
       return fail(400,'Adı ve notu kontrol et. Kişisel bilgi, bağlantı veya kırıcı sözler kullanma.');
-    await query(`INSERT INTO wish_trees (member_id,owner_key,id,title,note,style,shared,design)
+    const newId = randomUUID();
+    const [saved] = await query(`INSERT INTO wish_trees (member_id,owner_key,id,title,note,style,shared,design)
       VALUES ($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT (member_id) DO UPDATE SET
-      title=excluded.title,note=excluded.note,style=excluded.style,design=excluded.design,shared=excluded.shared,updated_at=now()`,
-      [id,'member:'+id,randomUUID(),title,note,data.style,data.shared,design]);
-    return reply(200,{});
+      title=excluded.title,note=excluded.note,style=excluded.style,design=excluded.design,shared=excluded.shared,updated_at=now() RETURNING id`,
+      [id,'member:'+id,newId,title,note,data.style,data.shared,design]);
+    return reply(200,{},saved.id === newId);
   }
   return fail(404,'İşlem bulunamadı.');
 }
