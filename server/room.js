@@ -2,6 +2,11 @@ const { randomUUID } = require('node:crypto');
 const { clean, reports } = require('./moderation');
 
 const animals = ['Tilki','Ayı','Tavşan','Geyik','Sincap','Baykuş'];
+const stickers = ['Selam!', 'Sarıldım', 'Çok tatlı!', 'Mutlu yıllar!', 'Teşekkürler', 'İyi geceler',
+  'Kahve molası', 'Kar yağıyor!', 'Dilek tut!', 'Sana özel', 'İçim ısındı', 'Tatlı mola',
+  'Harikasın!', 'Koptum!', 'Çok sevdim', 'Oha!', 'Anlaştık', 'Bir alkış!'];
+const stickerIcons = ['☕', '⛄', '🌠', '🎁', '🔥', '🍪', '🌟', '🤣', '🥰', '😮', '🤝', '👏'];
+const reactions = ['❤️', '😂', '🥹', '😮', '👏', '🔥'];
 const adjectives = ['Uykucu','Karlı','Neşeli','Meraklı','Gezgin','Minik','Sakin','Tatlı','Mutlu','Cesur','Şirin','Dalgın'];
 const nameKey = name => name.toLocaleLowerCase('tr').replace(/ı/g, 'i');
 
@@ -41,6 +46,8 @@ const send = (socket, data) => {
 module.exports = function createRoom(sockets) {
   const sessions = new Map();
   const limits = new Map();
+  // Keep only short, non-nested quotes in memory, bounded like the chat log.
+  const recent = new Map();
   let question = dailyQuestion();
   const online = () => [...sessions.values()].filter(person => person.socket);
   const roster = () => ({ type: 'list', people: online().map(profile), question });
@@ -49,6 +56,12 @@ module.exports = function createRoom(sockets) {
       if (!membersOnly || ws.person) send(ws, event);
     }
   };
+
+  function reactionState(messageId, votes) {
+    const counts = {};
+    for (const emoji of votes.values()) counts[emoji] = (counts[emoji] || 0) + 1;
+    return { messageId, counts };
+  }
 
   function allowed(key, count, period) {
     const now = Date.now();
@@ -61,6 +74,7 @@ module.exports = function createRoom(sockets) {
 
   function remove(person) {
     sessions.delete(person.token);
+    if (!sessions.size) recent.clear();
     broadcast({ type: 'left', ...profile(person) }, true);
   }
 
@@ -98,8 +112,13 @@ module.exports = function createRoom(sockets) {
       ws.person = person;
       person.socket = ws;
       person.expires = Infinity;
-      send(ws, { type: 'joined', token: person.token, ...profile(person) });
+      send(ws, { type: 'joined', stickers, stickerIcons, reactions, token: person.token, ...profile(person) });
       broadcast(roster());
+      if (resume) {
+        for (const [messageId, { votes }] of recent) {
+          if (votes) send(ws, { type:'reactions', ...reactionState(messageId, votes), mine:votes.get(person.id) });
+        }
+      }
       if (!resume) broadcast({ type: 'arrived', ...profile(person) }, true);
       return;
     }
@@ -111,14 +130,41 @@ module.exports = function createRoom(sockets) {
       broadcast(roster());
       return;
     }
+    if (data.type === 'react') {
+      const entry = recent.get(data.messageId);
+      if (!entry) return error('Bu mesaj artık sohbette yok.');
+      if (!reactions.includes(data.emoji)) return error('Bu ifade kullanılamıyor.');
+      if (!allowed('react'+me.id, 15, 10000)) return error('İfade bırakmadan önce biraz bekle.');
+      const votes = entry.votes ??= new Map();
+      if (votes.get(me.id) === data.emoji) votes.delete(me.id);
+      else votes.set(me.id, data.emoji);
+      const state = reactionState(data.messageId, votes);
+      for (const client of sockets.clients) {
+        if (client.person) send(client, { type:'reactions', ...state, mine:votes.get(client.person.id) });
+      }
+      return;
+    }
     if (data.type === 'message') {
-      const text = clean(data.text, 400);
+      const sticker = data.sticker;
+      if (sticker !== undefined && (!Number.isInteger(sticker) || !stickers[sticker])) {
+        return error('Bu çıkartma bulunamadı.');
+      }
+      const text = sticker === undefined ? clean(data.text, 400) : 'Çıkartma · ' + stickers[sticker];
       if (!text) return error('Mesajını gözden geçir. Lütfen nazik bir dil kullan ve 400 karakteri aşma.');
       if (now - me.lastTime < 700 || (text === me.last && now - me.lastTime < 15000)
           || !allowed('msg'+me.id, 6, 10000)) return error('Mesajlar arasında biraz bekle lütfen.');
+      const reply = recent.get(data.replyTo)?.quote;
+      if (data.replyTo != null && !reply) {
+        return send(ws, { type:'error', expiredReply:data.replyTo, text:'Bu mesaj artık sohbette yok. Taslağını başka bir mesaja yanıt olarak gönderebilirsin.' });
+      }
       me.lastTime = now;
       me.last = text;
-      broadcast({ type: 'message', ...profile(me), text, question: data.answer ? question : '' }, true);
+      const messageId = randomUUID();
+      const chars = Array.from(text);
+      const excerpt = chars.length > 100 ? chars.slice(0, 100).join('') + '…' : text;
+      recent.set(messageId, { quote:{ id:me.id, name:me.name, text:excerpt } });
+      if (recent.size > 120) recent.delete(recent.keys().next().value);
+      broadcast({ type:'message', ...profile(me), messageId, text, sticker, reply, question: !reply && data.answer ? question : '' }, true);
       return;
     }
     if (!['gift', 'thanks', 'report'].includes(data.type)) return;

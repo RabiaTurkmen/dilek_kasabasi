@@ -50,7 +50,10 @@ test('Üyelik, oturum ve özel ağaç sınırları', {skip:process.env.TEST_NEON
     const gift = {key,sender:'Kar Çiçeği',note:'Mutlu yıllar!',kind:10};
     await b('gift',{...gift,note:''},400);
     await b('gift',{...gift,sender:'a@example.com'},400);
+    assert.equal((await a('session')).unread,false);
     await b('gift',gift);
+    assert.equal((await a('session')).unread,true);
+    assert.equal((await b('session')).unread,false);
     await b('gift',gift,409);
     await b('gifts',{},401);
     const [box] = (await a('gifts')).gifts;
@@ -70,6 +73,7 @@ test('Üyelik, oturum ve özel ağaç sınırları', {skip:process.env.TEST_NEON
     assert.equal((await a('gifts')).gifts[0].opened,false);
     assert.deepEqual(await a('open-gift',box),{note:gift.note,sender:gift.sender,cookie});
     assert.equal((await a('gifts')).gifts[0].opened,true);
+    assert.equal((await a('session')).unread,false);
     await b('remove-tree',{account:second});
     await a('save',{...tree,account:alias,shared:true});
     assert.equal((await b('visit',{id})).tree.title,tree.title);

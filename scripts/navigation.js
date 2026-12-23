@@ -28,15 +28,30 @@ document.addEventListener('click', event => {
   const forest = document.getElementById('membership');
   let version = 0;
   let previous;
-  function links(signedIn) {
+  function giftNotice(unread) {
+    const link = account.querySelector('.tree-link');
+    if (!link) return;
+    link.classList.toggle('has-gift',unread);
+    if (unread) {
+      link.title = 'Açılmamış hediyen var';
+      link.setAttribute('aria-label','Ağacım, açılmamış hediyen var');
+    } else {
+      link.removeAttribute('title');
+      link.removeAttribute('aria-label');
+    }
+  }
+  document.addEventListener('gift-status',e => giftNotice(e.detail));
+  function links({alias,unread}) {
+    const signedIn = !!alias;
     account.classList.remove('account-loading');
-    if (signedIn === previous) return;
+    if (signedIn === previous) return giftNotice(!!unread);
     previous = signedIn;
     const choices = signedIn ? [['agac','Ağacım'],['hesap','Hesabım']] : [['giris','Giriş Yap'],['uye','Üye Ol']];
     account.replaceChildren(...choices.map(([action,title],i) => {
       const a = document.createElement('a');
       a.href = action === 'agac' ? 'agacim.html' : 'agacim.html#' + action;
       a.textContent = title;
+      if (action === 'agac') a.className = 'tree-link';
       if (i) a.className = 'pill';
       if (forest && action !== 'agac') a.onclick = e => {
         e.preventDefault();
@@ -44,11 +59,12 @@ document.addEventListener('click', event => {
       };
       return a;
     }));
+    giftNotice(!!unread);
   }
   account.classList.add('account-loading');
   document.addEventListener('member-state',e => {
     version++;
-    links(!!e.detail);
+    links(e.detail);
   });
   document.querySelectorAll('[data-preview="Gizlilik"]').forEach(button => {
     button.removeAttribute('data-preview');
@@ -68,7 +84,7 @@ document.addEventListener('click', event => {
       if (!r.ok) throw Error();
       const session = await r.json();
       if (ticket !== version) return;
-      links(!!session.alias);
+      links(session);
       document.dispatchEvent(new CustomEvent('session-checked',{detail:session}));
     } catch {
       if (ticket !== version || previous !== undefined) return;

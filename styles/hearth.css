@@ -73,14 +73,64 @@ button:disabled { opacity:.6; cursor:default }
 #messages .own { margin-left:auto; margin-right:0; background:#e7efdef5; border-radius:16px 16px 4px 16px }
 .message strong { color:var(--pine); font-size:14px; gap:7px; margin-bottom:4px }
 .message em { display:block; font-size:14px }
-#reply { align-self:center }
+#reply { display:flex; align-items:center; gap:12px; border-radius:16px; text-align:left }
+#reply-preview { flex:1; min-width:0 }
+#reply-preview span,#reply-preview b { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.reply-quote,#reply-preview { border-left:3px solid #bf7763; padding-left:9px }
+.reply-quote { display:block; background:#506b5010; margin:4px 0 6px; padding-block:5px; padding-right:8px; font-size:13px; border-radius:4px 9px 9px 4px }
+.reply-quote b,#reply-preview b { display:block; color:var(--pine) }
+.reply-action,#cancel-reply { display:grid; place-items:center; color:var(--pine); background:transparent; padding:0; border:0; border-radius:50%; flex:none; width:34px; height:34px; margin-left:auto; cursor:pointer }
+.reply-action { margin-right:-6px }
+.react-action { margin-left:auto; flex:none; width:34px; height:34px; padding:0; color:var(--pine); font-size:23px; border-radius:50% }
+.react-action + .reply-action { margin-left:-6px }
+.react-action:is(:hover,[aria-expanded="true"]) { background:#506b501a }
+.reaction-picker,.reaction-summary:not(:empty) { display:flex; flex-wrap:wrap; gap:4px; margin-top:7px }
+.reaction-picker { background:#fffdf9; padding:4px; border-radius:16px; box-shadow:0 2px 8px #54291620 }
+.reaction-picker button,.reaction-summary button { padding:4px; border:1px solid transparent; border-radius:18px; line-height:1.25; color:var(--pine) }
+.reaction-picker button { font-size:19px; min-width:34px; min-height:36px }
+.reaction-summary button { background:#fffdf9; padding:5px 9px; font-size:14px }
+:is(.reaction-picker,.reaction-summary) button:is(:hover,[aria-pressed="true"]) { background:#ffe7dd; border-color:#ba7562 }
+.reply-action svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round }
+#cancel-reply { font-size:23px }
+.reply-action:is(:hover,:focus-visible),#cancel-reply:is(:hover,:focus-visible) { background:#506b501a }
 #compose { padding:6px 6px 6px 20px; border-radius:32px; width:min(100%,1050px); align-self:center }
-#message { flex:1; outline:none }
+#message { flex:1; min-width:0; outline:none }
+#compose { position:relative }
+#sticker-toggle { color:var(--pine); background:transparent }
+#sticker-toggle:is(:hover,[aria-expanded="true"]) { background:#e4eddf }
+#stickers {
+  position:absolute; right:0; bottom:calc(100% + 8px); z-index:2;
+  width:min(100%,340px); max-height:min(48dvh,100cqh - 70px); overflow:auto;
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px;
+  padding:10px; background:#fffbf2; border:1px solid #ebd9c7;
+  border-radius:22px; box-shadow:0 10px 32px #39221538;
+}
+#stickers button { width:100%; height:auto; padding:8px 0; background:none; border-radius:14px }
+#stickers button:is(:hover,:focus-visible) { background:#f5e7da }
+.sticker-card { display:grid; justify-items:center; width:100%; color:#fffaf1; line-height:1.2 }
+.sticker-card .avatar { width:min(78%,66px); border:3px solid white; box-shadow:0 2px 6px #61371838 }
+.sticker-art {
+  display:grid; place-items:center; width:min(78%,66px); aspect-ratio:1; border-radius:50%;
+  background:radial-gradient(circle at 35% 25%,#fff7e0,#edbf9d); border:3px solid white;
+  box-shadow:0 2px 6px #61371838; font-size:clamp(28px,10cqw,40px);
+}
+.sticker-card:has(.sticker-art) b { background:#805031 }
+#stickers button:nth-child(even) .sticker-art { background:radial-gradient(circle at 35% 25%,#ffffed,#b2c9b1) }
+.message .sticker-art { width:94px; font-size:54px }
+.sticker-card b {
+  position:relative; margin-top:-9px; padding:4px 7px; border:2px solid #fffaf1;
+  background:#995347; border-radius:16px; transform:rotate(-4deg);
+  font-size:clamp(10px,3cqw,12px); text-align:center; box-shadow:0 2px 4px #61371825;
+}
+.sticker-card :is(.animal-1,.animal-3,.animal-5) + b { background:var(--pine); transform:rotate(4deg) }
+.message .sticker-card { padding:5px 0; min-width:114px }
+.message .sticker-card .avatar { width:94px }
+.message .sticker-card b { font-size:14px; margin-top:-12px; padding:5px 10px }
 #compose:focus-within { border-color:var(--pine); box-shadow:0 0 0 2px #dce5d8 }
 @media (forced-colors:active) {
   #compose:focus-within { outline:2px solid Highlight }
 }
-#compose button,.play,#mute { width:44px; height:44px; border-radius:50%; flex:none; display:grid; place-items:center; padding:0 }
+#compose > button,.play,#mute { width:44px; height:44px; border-radius:50%; flex:none; display:grid; place-items:center; padding:0 }
 svg { width:22px; height:22px; stroke:currentColor; stroke-linecap:round; stroke-linejoin:round; stroke-width:1.7; fill:none }
 .player { background:var(--cream); border-radius:24px; margin:12px auto; padding:12px 22px; justify-content:center; gap:clamp(16px,3vw,52px); box-shadow:0 4px 24px #5423090c; font-size:15px }
 .track { gap:12px }

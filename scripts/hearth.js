@@ -48,6 +48,133 @@
     }
     socket.send(JSON.stringify({ type, ...details }));
   }
+  let stickers = [], stickerIcons = [], reactions = [];
+  function stickerCard(index) {
+    const card = element('span', '');
+    card.className = 'sticker-card';
+    const icon = stickerIcons[index - icons.length];
+    const art = icon ? element('span', icon) : portrait(index);
+    if (icon) {
+      art.className = 'sticker-art';
+      art.setAttribute('aria-hidden', 'true');
+    }
+    card.append(art, element('b', stickers[index]));
+    return card;
+  }
+  function toggleStickers(open) {
+    $('stickers').hidden = !open;
+    $('sticker-toggle').setAttribute('aria-expanded', String(open));
+  }
+  function setupStickers(labels = []) {
+    stickers = labels;
+    toggleStickers(false);
+    $('sticker-toggle').hidden = !labels.length;
+    $('stickers').replaceChildren();
+    labels.forEach((label, index) => {
+      const item = button('', () => {
+        toggleStickers(false);
+        $('sticker-toggle').focus({ preventScroll:true });
+        postMessageToRoom({ sticker:index });
+      });
+      item.setAttribute('aria-label', label + ' çıkartmasını gönder');
+      item.append(stickerCard(index));
+      $('stickers').append(item);
+    });
+  }
+  $('sticker-toggle').onclick = () => toggleStickers($('stickers').hidden);
+  document.addEventListener('click', event => {
+    if (!$('stickers').hidden && !event.target.closest('#stickers, #sticker-toggle')) toggleStickers(false);
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || $('stickers').hidden) return;
+    toggleStickers(false);
+    $('sticker-toggle').focus({ preventScroll:true });
+  });
+
+  function closeReactions(restoreFocus = false) {
+    const picker = $('messages').querySelector('.reaction-picker');
+    if (!picker) return;
+    const toggle = picker.parentElement.querySelector('.react-action');
+    picker.remove();
+    toggle.setAttribute('aria-expanded', 'false');
+    if (restoreFocus) toggle.focus({ preventScroll:true });
+  }
+
+  function reactionButton(row) {
+    const toggle = button('♡', () => {
+      const open = toggle.getAttribute('aria-expanded') === 'true';
+      closeReactions();
+      if (open) return;
+      toggle.setAttribute('aria-expanded', 'true');
+      const picker = element('span', '');
+      picker.className = 'reaction-picker';
+      for (const emoji of reactions) {
+        const option = button(emoji, () => {
+          closeReactions(true);
+          send('react', { messageId:row.dataset.messageId, emoji });
+        });
+        option.setAttribute('aria-pressed', String(row.dataset.mine === emoji));
+        picker.append(option);
+      }
+      row.append(picker);
+      picker.firstChild.focus({ preventScroll:true });
+      picker.scrollIntoView({ block:'nearest' });
+    });
+    toggle.className = 'react-action';
+    toggle.title = 'İfade bırak';
+    toggle.setAttribute('aria-label', toggle.title);
+    toggle.setAttribute('aria-expanded', 'false');
+    return toggle;
+  }
+
+  document.addEventListener('click', event => {
+    if (!event.target.closest('.react-action, .reaction-picker')) closeReactions();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') closeReactions(true);
+  });
+
+  function displayReactions({ messageId, counts, mine }) {
+    const list = $('messages');
+    const row = list.querySelector('[data-message-id="' + CSS.escape(messageId) + '"]');
+    if (!row) return;
+    const atEnd = list.scrollHeight - list.scrollTop - list.clientHeight < 60;
+    row.dataset.mine = mine || '';
+    const summary = row.querySelector('.reaction-summary');
+    summary.replaceChildren();
+    for (const emoji of reactions) {
+      if (!counts[emoji]) continue;
+      const chip = button(emoji + ' ' + counts[emoji], () => send('react', { messageId, emoji }));
+      chip.setAttribute('aria-pressed', String(mine === emoji));
+      chip.title = mine === emoji ? 'İfadeni kaldır' : 'İfade bırak';
+      summary.append(chip);
+    }
+    if (atEnd) list.scrollTop = list.scrollHeight;
+  }
+
+  let replyTarget = null;
+  function selectReply(target) {
+    replyTarget = target;
+    const preview = $('reply-preview');
+    preview.replaceChildren();
+    if (target) {
+      preview.append(element('b', target.name), element('span', target.text));
+    }
+    $('reply').hidden = !target;
+  }
+
+  function replyButton(data) {
+    const action = button('', () => {
+      selectReply(data);
+      $('message').focus({ preventScroll:true });
+    });
+    action.className = 'reply-action';
+    action.title = 'Yanıtla';
+    action.setAttribute('aria-label', data.name + ' adlı kişinin mesajını yanıtla');
+    action.append($('reply-icon').content.cloneNode(true));
+    return action;
+  }
+
   function log(node) {
     const list = $('messages');
     const atEnd = list.scrollHeight - list.scrollTop - list.clientHeight < 60;
@@ -82,9 +209,11 @@
     $('join').hidden = !!me;
     $('leave').hidden = $('conversation').hidden = !me;
     if (!me) {
+      toggleStickers(false);
       sessionStorage.removeItem('guest');
       $('messages').replaceChildren();
-      $('reply').hidden = true;
+      selectReply(null);
+      pending = null;
       $('message').value = '';
       $('enter').disabled = false;
     }
@@ -101,14 +230,19 @@
     }
     if (data.type === 'joined') {
       sessionStorage.setItem('guest', data.token);
+      stickerIcons = data.stickerIcons || [];
+      reactions = data.reactions || [];
+      setupStickers(data.stickers);
       membership(data.id);
       feedback('');
       $('message').focus({ preventScroll: true });
       return;
     }
+    if (data.type === 'reactions') return displayReactions(data);
     if (data.type === 'expired') return membership(null);
     if (data.type === 'notice' || data.type === 'error') {
       pending = null;
+      if (data.expiredReply && data.expiredReply === replyTarget?.messageId) selectReply(null);
       return feedback(data.text);
     }
     if (!me || muted.has(data.id)) return;
@@ -116,17 +250,31 @@
     row.className = data.type;
     if (data.type === 'message') {
       if (data.id === me) {
-        if (pending === $('message').value) $('message').value = '';
+        if (pending?.text === $('message').value) $('message').value = '';
+        if (pending?.target === replyTarget) selectReply(null);
         pending = null;
-        $('reply').hidden = true;
       }
       if (data.id !== me) document.dispatchEvent(new Event('incoming-message'));
       const author = element('strong', data.name);
       author.prepend(portrait(data.avatar));
+      if (data.messageId) {
+        row.dataset.messageId = data.messageId;
+        if (reactions.length) author.append(reactionButton(row));
+        author.append(replyButton(data));
+      }
       row.append(author);
+      if (data.reply && !muted.has(data.reply.id)) {
+        const quote = element('span', '');
+        quote.className = 'reply-quote';
+        quote.append(element('b', data.reply.name), element('span', data.reply.text));
+        row.append(quote);
+      }
       if (data.id === me) row.classList.add('own');
       if (data.question) row.append(element('em', data.question));
-      row.append(element('span', data.text));
+      row.append(stickers[data.sticker] ? stickerCard(data.sticker) : element('span', data.text));
+      const summary = element('span', '');
+      summary.className = 'reaction-summary';
+      row.append(summary);
     } else if (data.type === 'gift') {
       row.append(data.name + ' sana ' + drinks[data.drink].toLocaleLowerCase('tr') + ' ısmarladı. ☕ ');
       row.append(button('Teşekkür et', event => {
@@ -243,18 +391,27 @@
     send('join', { name:$('name').value, avatar:selectedAvatar() });
   };
   $('leave').onclick = () => send('leave');
+  function postMessageToRoom(content) {
+    pending = { text:content.text, target:replyTarget };
+    send('message', { ...content, answer:!!replyTarget?.questionReply, replyTo:replyTarget?.messageId });
+  }
   $('compose').onsubmit = event => {
     event.preventDefault();
-    pending = $('message').value;
-    send('message', { text:pending, answer:!$('reply').hidden });
+    postMessageToRoom({ text:$('message').value });
   };
   $('answer').onclick = () => {
     $('note').hidePopover();
-    $('reply').hidden = false;
+    selectReply({ questionReply:true, name:'Gecenin sorusu', text:$('question').textContent });
     if (!me) feedback('Yanıtını paylaşmak için önce sohbete katıl.');
     $(me ? 'message' : $('auto').checked ? 'enter' : 'name').focus();
   };
-  $('reply').onclick = () => { $('reply').hidden = true; };
+  $('cancel-reply').onclick = () => {
+    selectReply(null);
+    $('message').focus({ preventScroll:true });
+  };
+  $('message').addEventListener('keydown', event => {
+    if (event.key === 'Escape') selectReply(null);
+  });
   drinks.forEach((drink, index) => {
     $('drinks').append(button(drink, () => {
       send('gift', { to:selected, drink:index });

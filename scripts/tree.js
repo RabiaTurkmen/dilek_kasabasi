@@ -68,7 +68,7 @@
 
   async function session() {
     state = await request('session');
-    document.dispatchEvent(new CustomEvent('member-state',{detail:state.alias}));
+    document.dispatchEvent(new CustomEvent('member-state',{detail:state}));
     $('controller').textContent = (state.ready ? '' : 'Yerel deneme sürümü. Gerçek kişisel veri girme. ') +
       'Veri sorumlusu: ' + (state.controller || 'Henüz belirtilmedi') + '. Başvuru: ' + (state.contact || 'Henüz belirtilmedi');
 
@@ -167,6 +167,7 @@
   }
   function renderGifts(gifts) {
     const fresh = gifts.filter(g => !g.opened).length;
+    document.dispatchEvent(new CustomEvent('gift-status',{detail:fresh > 0}));
     $('gift-count').textContent = gifts.length ? gifts.length + ' hediye · ' +
       (fresh ? fresh + ' açılmamış' : 'Hepsi açıldı') : 'Henüz hediye yok';
     const buttons = gifts.map((gift,i) => {
@@ -264,6 +265,7 @@
   }
   function restore(tree) {
     savedTree = tree;
+    if (!tree) document.dispatchEvent(new CustomEvent('gift-status',{detail:false}));
     $('tree-owner').textContent = '@' + state.alias;
     $('tree-owner').hidden = false;
     design = tree?.design ? {...tree.design,balls:[...tree.design.balls]} : initialDesign();

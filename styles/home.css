@@ -31,6 +31,12 @@ nav a { position:relative }
 nav a:hover,button:hover,nav [aria-current] { color:var(--rose) }
 nav [aria-current]::after { content:""; position:absolute; inset:auto 4px -6px; height:2px; background:#ca9483; border-radius:100% }
 .account { gap:26px }
+.account .tree-link { position:relative }
+.account .tree-link.has-gift::after {
+  content:""; position:absolute; top:2px; left:calc(100% + 3px);
+  width:8px; height:8px; border-radius:50%; background:#bf4942;
+  box-shadow:0 0 0 2px var(--cream),0 0 0 3px #bf49422b;
+}
 .account-loading { visibility:hidden }
 .pill { justify-content:center; border-radius:40px; padding:10px 25px; background:#dce5d8; color:#415644; gap:12px }
 .pill:hover { transform:translateY(-2px); background:#cbdac5; color:#364736 }

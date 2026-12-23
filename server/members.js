@@ -35,9 +35,12 @@ async function members({req,res,query,reply,fail,limit,data,owner,validText}) {
     '; Path=/api; SameSite=Strict; HttpOnly; Max-Age=' + (value ? lifetime : 0) + (secure ? '; Secure' : ''));
   const session = token && !blocked ? digest(token) : null;
   const [member] = session ? await query(
-    'SELECT id,alias FROM winter_members WHERE session_hash=$1 AND expires_at>now()', [session]) : [];
+    `SELECT m.id,m.alias, CASE WHEN $2 THEN EXISTS (
+       SELECT 1 FROM wish_trees t JOIN wish_gifts g ON g.tree_id=t.id
+       WHERE t.member_id=m.id AND g.opened_at IS NULL
+     ) END AS unread FROM winter_members m WHERE session_hash=$1 AND expires_at>now()`, [session,path === '/api/session']) : [];
   if (path === '/api/session') return reply(200,{
-    alias:member?.alias || null,controller,contact,blocked,ready,
+    alias:member?.alias || null,unread:!!member?.unread,controller,contact,blocked,ready,
     suggestion:animals[randomInt(animals.length)] + '-' + randomInt(100000,1000000)
   });
   if (blocked) return fail(403,blocked);
