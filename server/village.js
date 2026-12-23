@@ -7,12 +7,26 @@ const { clean } = require('./moderation');
 
 const schema = readFileSync(join(__dirname, 'village.sql'), 'utf8');
 const publicFields = 'w.id,w.title,w.style,w.design,w.decoration,m.alias';
-const readOne = `DELETE FROM winter_letters
-  WHERE id = (
-    SELECT id FROM winter_letters
-    WHERE sender_key <> $1
-    ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED
-  ) RETURNING body`;
+const readOne = `WITH candidate AS (
+  SELECT id FROM winter_letters
+  WHERE sender_key <> $1 AND NOT EXISTS (
+    SELECT 1 FROM winter_letter_reads WHERE guest_key=$1 AND next_read>now()
+  )
+  ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED
+), claimed AS (
+  INSERT INTO winter_letter_reads(guest_key,next_read)
+  SELECT $1,now()+interval '24 hours' FROM candidate
+  ON CONFLICT (guest_key) DO UPDATE SET next_read=excluded.next_read
+    WHERE winter_letter_reads.next_read<=now()
+  RETURNING next_read
+), opened AS (
+  DELETE FROM winter_letters WHERE id=(SELECT id FROM candidate)
+    AND EXISTS (SELECT 1 FROM claimed) RETURNING body
+), cleanup AS (
+  DELETE FROM winter_letter_reads WHERE next_read<=now() AND guest_key<>$1
+)
+SELECT (SELECT body FROM opened) AS body, (SELECT next_read FROM claimed) AS next_read`;
+const readStatus = 'SELECT next_read FROM winter_letter_reads WHERE guest_key=$1 AND next_read>now()';
 
 function validText(value, limit) {
   if (typeof value !== 'string') return '';
@@ -160,12 +174,17 @@ function village(server, database, track) {
           await query('INSERT INTO winter_letters (sender_key,body) VALUES ($1,$2)', [owner,data.body.trim()]);
           return reply(201, {});
         }
+        case '/api/read-status': {
+          const [status] = token ? await query(readStatus,[owner]) : [];
+          return reply(200,{nextRead:status?.next_read ?? null});
+        }
         case '/api/read': {
           if (reading.has(owner)) return fail(409,'Bir mektup zaten açılıyor.');
           reading.add(owner);
           try {
             const [letter] = await query(readOne, [owner]);
-            return reply(200, { letter:letter?.body ?? null });
+            const status = letter?.body ? letter : (await query(readStatus,[owner]))[0];
+            return reply(200, { letter:letter?.body ?? null, nextRead:status?.next_read ?? null });
           } finally {
             reading.delete(owner);
           }

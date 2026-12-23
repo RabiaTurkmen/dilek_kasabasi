@@ -46,3 +46,8 @@ ALTER TABLE wish_gifts ADD COLUMN IF NOT EXISTS branch smallint CHECK (branch BE
 CREATE UNIQUE INDEX IF NOT EXISTS wish_gift_branch ON wish_gifts(tree_id,branch) WHERE branch IS NOT NULL;
 ALTER TABLE wish_gifts DROP CONSTRAINT IF EXISTS wish_gifts_kind_check,
   ADD CONSTRAINT wish_gifts_kind_check CHECK (kind BETWEEN 0 AND 11);
+CREATE TABLE IF NOT EXISTS winter_letter_reads (
+  guest_key text PRIMARY KEY,
+  next_read timestamptz NOT NULL
+);
+CREATE INDEX IF NOT EXISTS winter_next_read ON winter_letter_reads(next_read);

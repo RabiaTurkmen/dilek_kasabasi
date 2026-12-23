@@ -71,6 +71,28 @@
     const dialog = $('letter');
     let leaving = false;
     let release;
+    let nextTimer;
+    let checkVersion = 0;
+    function updateRead(nextRead) {
+      checkVersion++;
+      clearTimeout(nextTimer);
+      const date = new Date(nextRead);
+      const wait = date.getTime() - Date.now();
+      read.hidden = wait > 0;
+      $('read-next').hidden = !read.hidden;
+      if (read.hidden) {
+        $('read-next').textContent = 'Yeni mektubunu açabileceğin zaman: ' +
+          date.toLocaleString('tr-TR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+        nextTimer = setTimeout(checkRead,Math.min(wait+500,86401000));
+      }
+    }
+    async function checkRead() {
+      const ticket = ++checkVersion;
+      try {
+        const {nextRead} = await request('read-status');
+        if (ticket === checkVersion) updateRead(nextRead);
+      } catch { if (ticket === checkVersion) updateRead(null); }
+    }
     function clearLetter() {
       $('paper').textContent = '';
       release?.();
@@ -82,13 +104,16 @@
       dialog.close();
       clearLetter();
     });
-    window.addEventListener('pageshow', () => { leaving = false; });
+    window.addEventListener('pageshow', () => { leaving = false; checkRead(); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) checkRead(); });
 
     async function openOne() {
       if (leaving) return;
       await request('start');
       if (leaving) return;
-      const {letter} = await request('read');
+      const {letter,nextRead} = await request('read');
+      updateRead(nextRead);
+      if (nextRead && !letter) return;
       if (leaving) return;
       if (!letter) return info('Şimdilik sana açılacak bir mektup yok. Daha sonra tekrar uğra.');
       $('paper').textContent = letter;
@@ -97,7 +122,7 @@
       await new Promise(resolve => { release = resolve; });
     }
     read.onclick = () => {
-      if (read.disabled || dialog.open || leaving) return;
+      if (read.hidden || read.disabled || dialog.open || leaving) return;
       return run(read, () => {
         if (!navigator.locks) return openOne();
         return navigator.locks.request('dilek-postane-read',{ifAvailable:true}, lock =>
