@@ -51,7 +51,7 @@ button:disabled { cursor:wait; opacity:.75 }
 #trees,.desks { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:22px; margin-top:24px }
 #trees {
   min-height:320px;
-  align-items:end;
+  align-items:stretch;
   gap:10px 18px;
   padding:18px 10px 50px;
   border-bottom:2px solid #c9d6c2;
@@ -63,7 +63,7 @@ button:disabled { cursor:wait; opacity:.75 }
 .tree {
   display:grid;
   justify-items:center;
-  align-content:end;
+  grid-template-rows:auto auto 1fr auto;
   min-height:220px;
   padding:18px 12px 12px;
   color:var(--pine);
@@ -72,10 +72,7 @@ button:disabled { cursor:wait; opacity:.75 }
   background:linear-gradient(transparent 65%,#fffaf2d9 65%);
   box-shadow:none;
 }
-.tree:nth-child(3n+2) { transform:translateY(-18px) }
-.tree:nth-child(4n) { transform:translateY(12px) }
-.tree:hover { transform:translateY(-6px); background:linear-gradient(transparent 65%,#fffaf2f2 65%) }
-.tree:nth-child(3n+2):hover { transform:translateY(-24px) }
+.tree:hover { background:linear-gradient(transparent 65%,#fffaf2f2 65%) }
 .tree strong { font:600 24px/1.15 var(--serif); margin:6px 0 4px; color:var(--ink) }
 .tree-owner { display:block; color:var(--rose); font-size:12px; letter-spacing:.04em }
 .gift-count { font-size:12px; color:#71816e }
