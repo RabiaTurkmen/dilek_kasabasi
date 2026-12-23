@@ -147,15 +147,109 @@ select { cursor:pointer }
 #mute[aria-pressed=false] .off,#mute[aria-pressed=true] .waves { display:none }
 small { display:block; text-align:center; font-size:12px }
 #guest .avatar { width:68px; margin:0 auto 10px }
-#drinks { flex-wrap:wrap }
-#drinks button { background:#f3eadd; border-radius:24px; padding:8px 14px }
-.gift { background:#f7e4dc; animation:arrive .65s ease }
+.drink-defs { position:absolute; width:0; height:0; pointer-events:none }
+dialog[aria-labelledby="guest"] { width:min(94%,450px); padding:22px clamp(12px,4vw,28px) 12px; max-height:92dvh }
+#guest + p { margin:6px auto 16px; color:var(--pine); font-size:15px }
+#treat-groups { display:flex; background:#f3eadf; padding:4px; border-radius:28px; margin:0 auto 12px }
+#treat-groups button { flex:1; padding:9px 2px; border-radius:24px; font-size:14px; font-weight:600 }
+#treat-groups button[aria-pressed="true"] { background:var(--pine); color:white }
+#messages time { display:block; font-size:11px; line-height:1.3; margin-top:4px; text-align:right; opacity:.8; font-variant-numeric:tabular-nums }
+#messages .gift time,#messages .emotion time { grid-column:2 }
+#messages .thanks time { display:inline; margin-left:8px }
+#treat-groups button { flex:auto; font-size:clamp(11px,3.3vw,14px); min-height:40px }
+#emotions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px }
+#emotions button {
+  margin:0; padding:10px 0; border-radius:18px; border:1px solid #ebddcc; background:#fff4e5;
+  color:#634330; font-size:clamp(12px,3.3vw,14px); font-weight:600;
+}
+#emotions button:nth-child(even) { background:#edf0e6 }
+#emotions button:is(:hover,:focus-visible) { transform:translateY(-3px); border-color:#b37857 }
+#messages .emotion {
+  display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; column-gap:10px;
+  background:#fff7ebf7; color:var(--ink); margin:8px auto 8px 0; padding:8px 14px; animation:arrive .4s ease;
+}
+#messages .sent-emotion { margin-inline: auto 0; background:#edf3e5f7 }
+.emotion-art {
+  display:grid; place-items:center; position:relative; grid-row:span 2;
+  width:1.65em; height:1.65em; margin:0 auto; font-size:clamp(34px,10vw,43px); line-height:1;
+}
+.emotion .emotion-art { font-size:32px }
+.emotion-art span { filter:drop-shadow(0 4px 3px #6e361b26); animation:embrace 2s ease-in-out infinite }
+.emotion-art i {
+  position:absolute; right:3%; top:8%; font: bold .42em/1 Georgia,serif;
+  color:#c45249; animation:float-emotion 1.8s ease-in-out infinite;
+}
+.emotion-art i:last-child { right:auto; top:32%; left:0; animation-delay:-.8s }
+.laugh i,.surprise i { color:#b47519 }
+.laugh span { animation-name:giggle }
+.angry span { animation-name:fume }
+.love span { animation-name:heartbeat }
+.surprise span { animation-name:gasp }
+.sad span { animation-name:droop }
+.sad i { top:55%; animation:tear 2s ease-in infinite }
+.emotion .emotion-art > * { animation-iteration-count:2 }
+#messages .emotion:not(.sent-emotion) {
+  width:min(94%,348px); max-width:100%; margin-block:14px; padding:12px 16px 12px 10px;
+  border:1px solid #e5b47f; border-radius:24px 24px 24px 6px;
+  background:linear-gradient(110deg,#ffead6,#fffaf1 75%);
+  box-shadow:0 5px 18px #45221133,inset 0 0 0 4px #fff9e9;
+  font-size:clamp(15px,4.3vw,17px); line-height:1.35; animation:emotion-enter .65s ease-out;
+}
+.emotion-replay {
+  grid-row:span 2; border-radius:50%; background:radial-gradient(#fffef7,#fff9ed99 68%,transparent 70%);
+}
+.emotion-replay .emotion-art { font-size:clamp(46px,14vw,62px) }
+.emotion-replay .emotion-art > * { animation-duration:2s; animation-iteration-count:6 }
+.emotion-replay + span { align-self:end }
+.emotion-replay + span b { display:block; font-size:1.18em; color:var(--pine) }
+#messages .emotion-replay ~ time { align-self:start; text-align:left; color:#704636 }
+@keyframes emotion-enter {
+  0% { opacity:0; transform:translateY(12px) scale(.92) }
+  65% { opacity:1; transform:scale(1.02) }
+}
+@media (prefers-reduced-motion:reduce) {
+  .emotion-replay { cursor:default }
+}
+@keyframes embrace { 40% { transform:scale(1.15) rotate(-9deg) } 70% { transform:rotate(7deg) } }
+@keyframes giggle { 20%,40%,60% { transform:translateY(-5px) rotate(8deg) } 30%,50% { transform:rotate(-8deg) } }
+@keyframes fume { 20%,36%,52% { transform:translateX(-3px) rotate(-5deg) } 28%,44% { transform:translateX(3px) rotate(5deg) } }
+@keyframes heartbeat { 25%,50% { transform:scale(1.17) } 38%,65% { transform:scale(1) } }
+@keyframes gasp { 25% { transform:translateY(-7px) scale(1.12) } 45% { transform:scaleY(.92) } }
+@keyframes droop { 50% { transform:translateY(4px) rotate(-12deg) } }
+@keyframes tear { 0%,100% { opacity:0 } 50% { opacity:1 } 100% { transform:translateY(12px) } }
+@keyframes float-emotion { 0%,100% { opacity:0; transform:scale(.6) } 50% { opacity:1; transform:translateY(-6px) scale(1.1) } }
+#drinks { display:grid; align-items:stretch; grid-template-columns:repeat(6,minmax(0,1fr)); gap:9px }
+#drinks button {
+  grid-column:span 2; margin:0; width:100%; display:grid; justify-items:center; grid-template-rows:auto 1fr; align-items:center; line-height:1.25; text-wrap:balance;
+  padding:6px 0 11px; border-radius:19px; border:1px solid #e8d6c1;
+  background:radial-gradient(ellipse at top,#fffaf0,#f6e6d3);
+  font-size:clamp(11px,3.2vw,14px); font-weight:600; color:#634330;
+}
+#drinks button:nth-child(odd) { background:radial-gradient(ellipse at top,#fffcf3,#e6ecde); border-color:#dbe0cf }
+#drinks button:nth-child(4) { grid-column:2/span 2 }
+#drinks button:is(:hover,:focus-visible) { transform:translateY(-3px); box-shadow:0 6px 14px #7541231a; border-color:#bf8859 }
+#drinks button:active { transform:scale(.96) }
+.drink-art { width:min(100%,94px); height:auto; stroke:none; display:block; overflow:visible }
+.steam path { opacity:.55; animation:drink-steam 2.6s ease-in-out infinite }
+.steam path:nth-child(2) { animation-delay:-1.7s }
+.steam path:nth-child(3) { animation-delay:-.9s }
+.glint { transform-origin:15px 29px; animation:drink-glint 2.5s ease-in-out infinite }
+#drinks button:nth-child(even) .glint { animation-delay:-1.2s }
+#drinks button:is(:hover,:focus-visible) .drink-art,.gift .drink-art { animation:drink-toast .65s ease-out }
+@keyframes drink-steam {
+  0% { opacity:0; transform:translateY(4px) }
+  45% { opacity:.7; transform:translate(-2px,-1px) }
+  100% { opacity:0; transform:translate(2px,-10px) }
+}
+@keyframes drink-glint { 50% { transform:scale(.45) rotate(30deg); opacity:.4 } }
+@keyframes drink-toast { 40% { transform:translateY(-5px) rotate(-8deg) } 75% { transform:rotate(3deg) } }
+#messages .gift { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; column-gap:10px; animation:arrive .65s ease }
+.gift .drink-art { grid-row:span 2; width:clamp(56px,17vw,82px) }
+.gift button { justify-self:start; color:var(--pine); font-weight:600 }
+.gift button:disabled { opacity:.65 }
 @keyframes arrive { from { opacity:0; transform:translateY(8px) } }
-.gift::before { content:"♡"; display:inline-block; color:var(--rose); margin-right:6px; animation:heart 1.6s ease 2 }
-@keyframes heart { to { transform:translateY(-18px); opacity:0 } }
 dialog { width:min(92%,400px); overflow-wrap:anywhere }
 .close { position:absolute; top:6px; right:14px; font-size:24px }
-#drinks { justify-content:center; max-height:none }
 .options { margin-top:22px; border-top:1px solid #eadfd1; padding-top:10px }
 /* Şömine sayfası ve sohbet için kaydırma çubukları */
 html {

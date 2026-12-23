@@ -7,7 +7,43 @@
     image.setAttribute('aria-hidden', 'true');
     return image;
   }
-  const drinks = ['Kahve','Çay','Sıcak çikolata','Bitki çayı','Salep'];
+  const turkeyTime = new Intl.DateTimeFormat('tr-TR', {
+    timeZone:'Europe/Istanbul', hour:'2-digit', minute:'2-digit', hourCycle:'h23'
+  });
+  function messageTime(timestamp) {
+    const date = new Date(timestamp);
+    const time = element('time', turkeyTime.format(date));
+    time.dateTime = date.toISOString();
+    time.title = 'Türkiye saati';
+    return time;
+  }
+
+  const emotions = {
+    hug: ['Sarıl', '🤗', '♥', 'sana sarıldı.'],
+    laugh: ['Gül', '😂', '✦', 'seninle kahkaha attı.'],
+    angry: ['Kız', '😠', 'ϟ', 'sana kızdı.'],
+    love: ['Kalp gönder', '🥰', '♥', 'sana kalp gönderdi.'],
+    surprise: ['Şaşır', '😮', '!', 'çok şaşırdı.'],
+    sad: ['Üzül', '🥺', '💧', 'üzüldü.']
+  };
+  function emotionArt(key) {
+    const [, face, accent] = emotions[key];
+    const art = element('span', '');
+    art.className = 'emotion-art ' + key;
+    art.setAttribute('aria-hidden', 'true');
+    art.append(element('span', face), element('i', accent), element('i', accent));
+    return art;
+  }
+
+  const classics = ['Kahve','Çay','Sıcak çikolata','Bitki çayı','Salep'];
+  const seasonal = ['Zencefilli kurabiye','Çam ağacı keki','Kütük pasta','Sıcak kış pançı','Tarçınlı latte'];
+  const treats = [...classics, ...seasonal];
+  function drinkArt(index) {
+    const art = $('drink-art').content.firstElementChild.cloneNode(true);
+    if (index >= 5 && index <= 7) art.querySelector('.steam').remove();
+    art.querySelector('use').setAttribute('href', '#drink-' + index);
+    return art;
+  }
   const dialog = document.querySelector('dialog');
   const muted = new Set(JSON.parse(sessionStorage.getItem('muted') || '[]'));
   let socket, me, selected, pending, retry = 1000, timer;
@@ -193,7 +229,7 @@
         $('silence').textContent = muted.has(selected) ? 'Sesi aç' : 'Sustur';
         dialog.showModal();
       }) : element('span', name);
-      if (other) item.title = 'İkram et, sustur veya şikâyet et';
+      if (other) item.title = 'İkram et, duygu gönder, sustur veya şikâyet et';
       if (person.id === me) item.textContent += ' (sen)';
       if (muted.has(person.id)) item.textContent += ' · sessiz';
       item.prepend(portrait(person.avatar));
@@ -232,6 +268,11 @@
       sessionStorage.setItem('guest', data.token);
       stickerIcons = data.stickerIcons || [];
       reactions = data.reactions || [];
+      if ($('treat-groups').hidden) {
+        $('treat-groups').hidden = !data.seasonalTreats;
+        showTreats(!!data.seasonalTreats);
+      }
+      setupEmotions(data.emotions || []);
       setupStickers(data.stickers);
       membership(data.id);
       feedback('');
@@ -245,7 +286,7 @@
       if (data.expiredReply && data.expiredReply === replyTarget?.messageId) selectReply(null);
       return feedback(data.text);
     }
-    if (!me || muted.has(data.id)) return;
+    if (!me || (!data.outgoing && muted.has(data.id))) return;
     const row = element('p', '');
     row.className = data.type;
     if (data.type === 'message') {
@@ -275,17 +316,38 @@
       const summary = element('span', '');
       summary.className = 'reaction-summary';
       row.append(summary);
+    } else if (data.type === 'emotion') {
+      if (!Object.hasOwn(emotions, data.emotion)) return;
+      const [label,,, phrase] = emotions[data.emotion];
+      row.classList.toggle('sent-emotion', !!data.outgoing);
+      const art = emotionArt(data.emotion);
+      if (data.outgoing) {
+        row.append(art, element('span', label + ' → ' + data.name));
+      } else {
+        const copy = element('span', '');
+        copy.append(element('b', data.name), ' ' + phrase);
+        const replay = button('', () => replay.replaceChildren(emotionArt(data.emotion)));
+        replay.className = 'emotion-replay';
+        replay.title = 'Animasyonu tekrar oynat';
+        replay.setAttribute('aria-label', label + ' · ' + replay.title);
+        replay.append(art);
+        row.append(replay, copy);
+      }
     } else if (data.type === 'gift') {
-      row.append(data.name + ' sana ' + drinks[data.drink].toLocaleLowerCase('tr') + ' ısmarladı. ☕ ');
+      const note = data.name + ' sana ' + treats[data.drink].toLocaleLowerCase('tr') + ' ikram etti.';
+      row.append(drinkArt(data.drink), element('span', note));
       row.append(button('Teşekkür et', event => {
         send('thanks', { to:data.id });
         event.target.disabled = true;
       }));
     } else if (data.type === 'thanks') {
       row.textContent = data.name + ' ikramın için teşekkür etti. ♡';
-    } else {
+    } else if (data.type === 'arrived' || data.type === 'left') {
       row.textContent = data.name + (data.type === 'arrived' ? ' şöminenin başına katıldı.' : ' şöminenin başından ayrıldı.');
+    } else {
+      return;
     }
+    if (data.sentAt) row.append(messageTime(data.sentAt));
     log(row);
   }
 
@@ -320,7 +382,7 @@
         ready = true;
         retry = 1000;
         const token = sessionStorage.getItem('guest');
-        if (token) send('resume', { token });
+        if (token) send('resume', { token, supportsEmotions:true });
         else $('enter').disabled = false;
       }
       receive(data);
@@ -388,7 +450,7 @@
   $('join').onsubmit = event => {
     event.preventDefault();
     // Submit exactly the previewed name for the server's final availability check.
-    send('join', { name:$('name').value, avatar:selectedAvatar() });
+    send('join', { supportsEmotions:true, name:$('name').value, avatar:selectedAvatar() });
   };
   $('leave').onclick = () => send('leave');
   function postMessageToRoom(content) {
@@ -412,12 +474,47 @@
   $('message').addEventListener('keydown', event => {
     if (event.key === 'Escape') selectReply(null);
   });
-  drinks.forEach((drink, index) => {
-    $('drinks').append(button(drink, () => {
-      send('gift', { to:selected, drink:index });
-      dialog.close();
-    }));
-  });
+  const [specialButton, classicButton, emotionButton] = $('treat-groups').children;
+  function setupEmotions(keys) {
+    emotionButton.hidden = !keys.length;
+    $('emotions').replaceChildren();
+    for (const key of keys) {
+      if (!emotions[key]) continue;
+      const item = button(emotions[key][0], () => {
+        send('emotion', { to:selected, emotion:key });
+        dialog.close();
+      });
+      item.prepend(emotionArt(key));
+      $('emotions').append(item);
+    }
+  }
+  function toggleEmotions(active) {
+    $('emotions').hidden = !active;
+    $('drinks').hidden = active;
+    emotionButton.setAttribute('aria-pressed', String(active));
+  }
+  emotionButton.onclick = () => {
+    specialButton.setAttribute('aria-pressed', 'false');
+    classicButton.setAttribute('aria-pressed', 'false');
+    toggleEmotions(true);
+  };
+  function showTreats(special) {
+    toggleEmotions(false);
+    specialButton.setAttribute('aria-pressed', String(special));
+    classicButton.setAttribute('aria-pressed', String(!special));
+    $('drinks').replaceChildren();
+    for (const label of special ? seasonal : classics) {
+      const index = treats.indexOf(label);
+      const item = button(label, () => {
+        send('gift', { to:selected, drink:index });
+        dialog.close();
+      });
+      item.prepend(drinkArt(index));
+      $('drinks').append(item);
+    }
+  }
+  specialButton.onclick = () => showTreats(true);
+  classicButton.onclick = () => showTreats(false);
   $('silence').onclick = () => {
     if (muted.has(selected)) muted.delete(selected);
     else muted.add(selected);

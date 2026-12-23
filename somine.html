@@ -7,8 +7,8 @@
   <meta name="description" content="Şömine çıtırtısını dinle, günün sorusuna cevap ver veya bir takma adla sohbete katıl.">
   <link rel="icon" href="assets/tree.svg">
   <link rel="stylesheet" href="styles/home.css">
-  <link rel="stylesheet" href="styles/hearth.css">
-  <script defer src="scripts/hearth.js"></script>
+  <link rel="stylesheet" href="styles/hearth.css?v=emotions-3">
+  <script defer src="scripts/hearth.js?v=emotions-3"></script>
   <script defer src="scripts/audio.js?v=5"></script>
   <script defer src="scripts/fire.js"></script>
   <script defer src="scripts/navigation.js?v=7"></script>
@@ -55,7 +55,7 @@
         <button id="answer">Yanıtla ↗</button>
       </aside>
       <div id="people" aria-label="Şömine başındakiler"></div>
-      <p id="hint" hidden>İkram etmek için bir isme dokun.</p>
+      <p id="hint" hidden>İkram etmek veya duygu göndermek için bir isme dokun.</p>
       <form id="join">
         <h1 id="title">Ateşin <em>Başında</em></h1>
         <p>Kendine bir yer seç, sohbete katıl ya da sadece ateşi dinle.</p>
@@ -124,11 +124,157 @@
     </section>
     <small>Lütfen kişisel bilgilerini paylaşma. Şikâyet halinde bildirilen kişinin adı ve son mesajı kaydedilir. 7 günü geçen kayıtlar düzenli olarak silinir.</small>
   </main>
+  <svg aria-hidden="true" class="drink-defs" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="porcelain" x2="1" y2=".4">
+        <stop stop-color="#e9bd86"/><stop offset=".32" stop-color="#fffdf2"/><stop offset=".7" stop-color="#f9e6cb"/><stop offset="1" stop-color="#d89d73"/>
+      </linearGradient>
+      <linearGradient id="ruby" x2=".8" y2="1">
+        <stop stop-color="#f19077"/><stop offset=".55" stop-color="#c65547"/><stop offset="1" stop-color="#892e33"/>
+      </linearGradient>
+      <linearGradient id="amber" x2="0" y2="1">
+        <stop stop-color="#faaf33"/><stop offset=".35" stop-color="#ce4712"/><stop offset="1" stop-color="#741b12"/>
+      </linearGradient>
+      <linearGradient id="jade" x2=".9" y2=".5">
+        <stop stop-color="#aac6a1"/><stop offset=".5" stop-color="#69947c"/><stop offset="1" stop-color="#31594f"/>
+      </linearGradient>
+      <g id="saucer">
+        <ellipse cx="50" cy="84" rx="40" ry="8" fill="#884827" opacity=".14"/>
+        <ellipse cx="50" cy="80" rx="39" ry="8" fill="url(#porcelain)" stroke="#c58c54" stroke-width="1"/>
+        <ellipse cx="50" cy="79" rx="31" ry="5" fill="#ba805f" opacity=".5"/>
+      </g>
+      <g id="cup">
+        <path d="M71 48Q94 38 89 55Q86 65 70 65" stroke="currentColor" stroke-width="6" fill="none"/>
+        <path d="M19 43Q19 79 44 80H54Q76 79 77 43Z"/>
+        <ellipse cx="48" cy="43" rx="29" ry="9" fill="#fff7df" stroke="#e2a75d" stroke-width="1.4"/>
+        <path d="M26 54Q28 65 34 68" stroke="white" stroke-opacity=".55" stroke-width="3" fill="none"/>
+      </g>
+      <g id="drink-0">
+        <use href="#saucer"/><use href="#cup" fill="url(#jade)" color="#48745f"/>
+        <ellipse cx="48" cy="44" rx="25" ry="6.6" fill="#733723"/>
+        <ellipse cx="48" cy="44" rx="22" ry="5.6" fill="#ca8050"/>
+        <path d="M48 49C20 41 45 37 48 43C53 36 76 42 48 49" fill="#fff3ce"/>
+        <path d="M48 57L50 63L56 65L50 67L48 73L46 67L40 65L46 63Z" fill="#ffe1a4"/>
+      </g>
+      <g id="drink-1">
+        <use href="#saucer"/>
+        <path d="M25 34Q27 43 32 52C39 64 19 78 39 81H61C81 78 61 64 68 52Q73 42 75 34Z" fill="#fff9e7" stroke="#d4a27b"/>
+        <path d="M31 43C48 64 22 77 42 78H58C78 77 52 64 69 43Z" fill="url(#amber)"/>
+        <ellipse cx="50" cy="43" rx="19" ry="4" fill="#9c3411"/>
+        <ellipse cx="50" cy="34" rx="25" ry="5" fill="#fff4d9" stroke="#dcb17b"/>
+        <path d="M34 44Q42 54 38 67M38 71v2" stroke="#fff8de" opacity=".75" stroke-width="3" fill="none"/>
+        <path d="M59 43L80 18" stroke="#938378" stroke-width="3"/>
+        <path d="M31 80L23 71L14 74L22 83Z" fill="white" stroke="#dfc8ae"/>
+      </g>
+      <g id="drink-2">
+        <use href="#saucer"/>
+        <path d="M73 45Q96 37 90 58Q87 68 72 68" stroke="#ad403c" stroke-width="7" fill="none"/>
+        <rect x="21" y="37" width="54" height="44" rx="10" fill="url(#ruby)"/>
+        <ellipse cx="48" cy="39" rx="27" ry="7" fill="#5f3020" stroke="#ffb391" stroke-width="2"/>
+        <path d="M62 38L68 17Q72 7 80 16L81 21" stroke="#fff9ec" stroke-width="6" fill="none"/>
+        <path d="M62 38L68 17Q72 7 80 16L81 21" stroke="#d14f45" stroke-width="6" stroke-dasharray="3 7" fill="none"/>
+        <g fill="#fff3e1" stroke="#efcdab" stroke-width="1">
+          <rect x="30" y="31" width="13" height="11" rx="3" transform="rotate(-14 36 36)"/>
+          <rect x="44" y="26" width="13" height="12" rx="3" transform="rotate(16 50 32)"/>
+          <rect x="46" y="36" width="15" height="8" rx="3"/>
+        </g>
+        <path d="M48 71C25 56 43 49 48 57C54 49 71 56 48 71" fill="#fff5dc"/>
+      </g>
+      <g id="drink-3">
+        <use href="#saucer"/><use href="#cup" fill="url(#porcelain)" color="#d6a477"/>
+        <ellipse cx="48" cy="44" rx="25" ry="6.5" fill="#e5a12f"/>
+        <path d="M50 44Q43 26 28 29Q30 44 50 44" fill="#597c48"/>
+        <path d="M48 43Q47 23 60 21Q64 35 48 43" fill="#90ac58"/>
+        <path d="M52 40a12 12 0 0 1 23-4L52 40" fill="#ffe594" stroke="#ed9929" stroke-width="3"/>
+        <path d="M65 38L60 30M65 38L70 29" stroke="white"/>
+        <path d="M45 74Q43 67 48 60M45 72Q34 71 35 63Q43 64 45 72M45 69Q50 62 57 65Q53 72 45 69" stroke="#53785c" fill="#72906a" stroke-width="1.3"/>
+        <path d="M48 60Q38 55 45 55Q48 49 51 55Q58 55 48 60" fill="#c55f4d"/>
+        <path d="M66 48L69 63" stroke="#b09157"/>
+        <rect x="62" y="60" width="12" height="14" rx="2" fill="#50765b" transform="rotate(-12 68 67)"/>
+      </g>
+      <g id="drink-4">
+        <use href="#saucer"/>
+        <path d="M70 46Q94 39 87 59Q83 68 69 69" stroke="#cb9262" stroke-width="5" fill="none"/>
+        <path d="M21 38L27 74Q29 82 48 82Q68 82 69 74L75 38Z" fill="url(#porcelain)" stroke="#c38a5f"/>
+        <ellipse cx="48" cy="38" rx="27" ry="7" fill="#fff8e4" stroke="#dbb07c"/>
+        <path d="M31 39Q42 34 51 37T66 38M36 41L52 41" stroke="#be7039" stroke-width="2.6" stroke-dasharray="1 4" fill="none"/>
+        <path d="M55 38L71 15" stroke="#94461e" stroke-width="7"/>
+        <path d="M54 36L69 15" stroke="#d58a48" stroke-width="2"/>
+        <path d="M27 60Q48 69 69 60M28 65Q48 74 68 65" stroke="#b56a40" fill="none"/>
+        <path d="M72 67L77 72L85 70L81 77L84 84L76 81L69 85L70 77L64 72L72 73Z" fill="#924529"/>
+        <circle cx="75" cy="76" r="3" fill="#e5a75a"/>
+      </g>
+      <g id="drink-5">
+        <use href="#saucer"/>
+        <path d="M42 35L22 33C9 34 11 49 21 50L35 50L25 70C20 82 37 87 42 77L50 65L58 77C63 87 80 82 75 70L65 50L79 50C89 49 91 34 78 33L58 35Z" fill="#c77a39" stroke="#a35222" stroke-width="3"/>
+        <circle cx="50" cy="24" r="17" fill="#ce7938" stroke="#9c521f" stroke-width="2"/>
+        <g fill="#552e21"><circle cx="44" cy="22" r="2"/><circle cx="56" cy="22" r="2"/></g>
+        <path d="M43 28Q50 35 57 28M31 59L37 57L42 61L49 58L55 62L61 57L69 60" fill="none" stroke="#fff7df" stroke-width="3"/>
+        <path d="M50 41L39 36V47L50 43L61 47V36Z" fill="#a12e2e"/>
+        <circle cx="50" cy="51" r="3" fill="#fff9dc"/>
+      </g>
+      <g id="drink-6">
+        <use href="#saucer"/>
+        <path d="M26 54H75L68 80Q50 86 33 80Z" fill="url(#ruby)"/>
+        <path d="M35 58L40 79M45 58L47 80M55 58L53 80M65 58L60 79" stroke="#f59779" stroke-width="3"/>
+        <path d="M50 13Q47 23 34 31Q28 36 36 37Q13 48 29 49Q8 63 50 62Q92 63 71 49Q87 48 64 37Q72 36 66 31Q53 23 50 13Z" fill="url(#jade)" stroke="#426653"/>
+        <path d="M36 37Q52 42 65 33M29 49Q51 55 69 44" stroke="#fff3d1" stroke-width="3" fill="none"/>
+        <path d="M50 3L53 10L61 11L55 16L57 24L50 20L43 24L45 16L39 11L47 10Z" fill="#ffc34c" stroke="#ce8330"/>
+        <g fill="#e35043"><circle cx="47" cy="30" r="3"/><circle cx="58" cy="43" r="3"/><circle cx="38" cy="54" r="3"/></g>
+      </g>
+      <g id="drink-7">
+        <use href="#saucer"/>
+        <path d="M17 48L44 26Q79 13 88 42V63L49 81H31Z" fill="#6b3424"/>
+        <ellipse cx="38" cy="57" rx="24" ry="25" fill="#a05b37" stroke="#5a2a21" stroke-width="3"/>
+        <path d="M53 65C45 87 10 63 25 45S62 57 43 64Q34 68 33 56" stroke="#ffe1af" stroke-width="5" fill="none"/>
+        <path d="M60 45L80 34M66 57L85 48M65 67L81 60" stroke="#ae6942" stroke-width="3"/>
+        <path d="M22 38Q35 22 57 23Q80 22 85 33Q77 40 67 35Q62 51 52 37Q42 41 36 35Z" fill="#fff9ef"/>
+        <path d="M58 26Q36 25 34 10Q52 8 58 26Q64 6 82 12Q75 26 58 26" fill="#487459"/>
+        <circle cx="54" cy="24" r="5" fill="#ce4235"/><circle cx="63" cy="27" r="5" fill="#a72827"/>
+      </g>
+      <g id="drink-8">
+        <use href="#saucer"/><use href="#cup" fill="url(#ruby)" color="#b34537"/>
+        <ellipse cx="48" cy="44" rx="25" ry="6" fill="#8c2635"/>
+        <circle cx="62" cy="34" r="13" fill="#ffa532" stroke="#ffe3a6" stroke-width="3"/>
+        <path d="M62 22V46M50 34H74M54 26L70 42M54 42L70 26M48 56V73M40 60L56 69M40 69L56 60" stroke="#ffedc9" stroke-width="2"/>
+        <path d="M33 44L24 20" stroke="#874220" stroke-width="6"/>
+        <circle cx="41" cy="43" r="4" fill="#eb5242"/>
+      </g>
+      <g id="drink-9">
+        <use href="#saucer"/>
+        <path d="M70 45Q95 36 87 59Q82 70 68 68" stroke="#427260" stroke-width="6" fill="none"/>
+        <rect x="22" y="37" width="51" height="44" rx="9" fill="url(#jade)"/>
+        <path d="M24 62H71M25 68H70" stroke="#fdd282" stroke-width="3"/>
+        <path d="M57 39L70 13" stroke="#8b4827" stroke-width="7"/>
+        <path d="M26 43Q15 34 31 30Q27 23 43 22Q55 21 51 13Q72 20 61 29Q79 31 69 42Q50 47 26 43" fill="#fff4d9" stroke="#d5a272"/>
+        <path d="M31 31Q53 34 62 27M43 23Q52 24 55 20M26 38Q42 43 61 35" fill="none" stroke="#d99350" stroke-width="2.5"/>
+        <path d="M46 51Q30 42 30 55Q30 65 46 55Q65 65 63 52Q61 43 46 51" fill="url(#ruby)"/>
+        <circle cx="46" cy="53" r="4" fill="#dc5144"/>
+      </g>
+    </defs>
+  </svg>
+  <template id="drink-art">
+    <svg class="drink-art" aria-hidden="true" viewBox="0 0 100 96">
+      <g class="steam" fill="none" stroke="#b7754d" stroke-width="2.6">
+        <path d="M36 28C41 20 30 19 36 11"/>
+        <path d="M47 27C54 16 39 16 47 5"/>
+        <path d="M57 27C61 22 53 19 57 14"/>
+      </g>
+      <path class="glint" fill="#d69a3e" d="M15 21L17 27L22 29L17 31L15 37L13 31L8 29L13 27Z"/>
+      <use/>
+    </svg>
+  </template>
   <dialog aria-labelledby="guest">
     <form method="dialog"><button class="close" aria-label="Kapat">×</button></form>
     <h2 id="guest"></h2>
-    <p>Ücretsiz bir içecek ısmarla</p>
+    <p>İkram et veya duygunu gönder</p>
+    <div id="treat-groups" role="group" aria-label="İkram ve duygular" hidden>
+      <button type="button" aria-pressed="true">Yılbaşına özel</button>
+      <button type="button" aria-pressed="false">Klasikler</button>
+      <button type="button" aria-pressed="false" hidden>Duygular</button>
+    </div>
     <div id="drinks"></div>
+    <div id="emotions" hidden></div>
     <div class="options"><button id="silence">Sustur</button><button id="report">Şikâyet et</button></div>
   </dialog>
   <dialog aria-labelledby="preview-title">

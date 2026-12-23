@@ -6,6 +6,7 @@ const stickers = ['Selam!', 'Sarıldım', 'Çok tatlı!', 'Mutlu yıllar!', 'Te�
   'Kahve molası', 'Kar yağıyor!', 'Dilek tut!', 'Sana özel', 'İçim ısındı', 'Tatlı mola',
   'Harikasın!', 'Koptum!', 'Çok sevdim', 'Oha!', 'Anlaştık', 'Bir alkış!'];
 const stickerIcons = ['☕', '⛄', '🌠', '🎁', '🔥', '🍪', '🌟', '🤣', '🥰', '😮', '🤝', '👏'];
+const emotions = ['hug','laugh','angry','love','surprise','sad'];
 const reactions = ['❤️', '😂', '🥹', '😮', '👏', '🔥'];
 const adjectives = ['Uykucu','Karlı','Neşeli','Meraklı','Gezgin','Minik','Sakin','Tatlı','Mutlu','Cesur','Şirin','Dalgın'];
 const nameKey = name => name.toLocaleLowerCase('tr').replace(/ı/g, 'i');
@@ -109,10 +110,11 @@ module.exports = function createRoom(sockets) {
         };
         sessions.set(person.token, person);
       }
+      ws.supportsEmotions = data.supportsEmotions === true;
       ws.person = person;
       person.socket = ws;
       person.expires = Infinity;
-      send(ws, { type: 'joined', stickers, stickerIcons, reactions, token: person.token, ...profile(person) });
+      send(ws, { type: 'joined', seasonalTreats:true, emotions, stickers, stickerIcons, reactions, token: person.token, ...profile(person) });
       broadcast(roster());
       if (resume) {
         for (const [messageId, { votes }] of recent) {
@@ -164,23 +166,39 @@ module.exports = function createRoom(sockets) {
       const excerpt = chars.length > 100 ? chars.slice(0, 100).join('') + '…' : text;
       recent.set(messageId, { quote:{ id:me.id, name:me.name, text:excerpt } });
       if (recent.size > 120) recent.delete(recent.keys().next().value);
-      broadcast({ type:'message', ...profile(me), messageId, text, sticker, reply, question: !reply && data.answer ? question : '' }, true);
+      broadcast({ type:'message', ...profile(me), messageId, sentAt:now, text, sticker, reply, question: !reply && data.answer ? question : '' }, true);
       return;
     }
-    if (!['gift', 'thanks', 'report'].includes(data.type)) return;
+    if (!['gift', 'thanks', 'report', 'emotion'].includes(data.type)) return;
     const target = online().find(p => p.id === data.to);
     if (!target || target === me) return error('Bu kişi şu anda burada değil.');
+    if (data.type === 'emotion') {
+      if (!emotions.includes(data.emotion)) return error('Bu duygu bulunamadı.');
+      if (!allowed('emotion'+me.id, 1, 3000) || !allowed('emotions'+ip, 20, 60000)) {
+        return error('Yeni bir duygu göndermeden önce biraz bekle.');
+      }
+      const event = { type:'emotion', emotion:data.emotion, sentAt:now };
+      // Older clients interpret any unknown event as a departure.
+      if (target.socket.supportsEmotions) {
+        send(target.socket, { ...event, ...profile(me) });
+      } else {
+        const icon = { hug:'🤗', laugh:'😂', angry:'😠', love:'🥰', surprise:'😮', sad:'🥺' }[data.emotion];
+        send(target.socket, { type:'message', ...profile(me), sentAt:now, text:icon + '  Sana özel bir duygu gönderdi.' });
+      }
+      send(ws, { ...event, ...profile(target), outgoing:true });
+      return;
+    }
     if (data.type === 'gift') {
-      if (![0,1,2,3,4].includes(data.drink)) return;
+      if (!Number.isInteger(data.drink) || data.drink < 0 || data.drink > 9) return error('Bu ikram bulunamadı.');
       if (!allowed('gift'+me.id, 1, 30000) || !allowed('cups'+ip, 8, 60000)) {
         return error('İki ikram arasında 30 saniye bekleyelim.');
       }
       target.gifts.set(me.id, now);
-      send(target.socket, { type: 'gift', ...profile(me), drink: data.drink });
-      send(ws, { type: 'notice', text: target.name + ' için ikramın hazır. ☕' });
+      send(target.socket, { type: 'gift', sentAt:now, ...profile(me), drink: data.drink });
+      send(ws, { type: 'notice', text: target.name + ' için ikramın hazır. ✨' });
     } else if (data.type === 'thanks') {
       if (!me.gifts.delete(target.id)) return error('Bu ikram için zaten teşekkür ettin.');
-      send(target.socket, { type: 'thanks', ...profile(me) });
+      send(target.socket, { type: 'thanks', sentAt:now, ...profile(me) });
       send(ws, { type: 'notice', text: 'Teşekkürün iletildi.' });
     } else {
       if (!allowed('report'+ip, 4, 60000)) return error('Yeni bir bildirim için lütfen biraz bekle.');
