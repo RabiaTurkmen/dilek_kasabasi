@@ -11,6 +11,8 @@ const types = {
 
 const { village } = require('./server/village');
 function createServer(database) {
+  const statsPool = process.env.NODE_ENV === 'production' && process.env.DAILY_STATS !== '0' && !database ? require('./server/database').createPool() : null;
+  const track = statsPool ? require('./server/analytics')(statsPool) : null;
   const download = require('./server/pdf-download')();
   const server = http.createServer((req, res) => {
     if (req.url === '/defter-pdf' || req.url.startsWith('/defter-pdf/')) return download(req,res);
@@ -27,11 +29,16 @@ function createServer(database) {
         'X-Content-Type-Options': 'nosniff',
         'Content-Security-Policy': "default-src 'self'; connect-src 'self' ws: wss:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'"
       });
+      if (track && req.method === 'GET' && file.endsWith('.html') &&
+          req.headers['sec-fetch-dest'] === 'document' && !req.headers['sec-purpose'] && !req.headers.purpose) {
+        res.once('finish',()=>track(file));
+      }
       res.end(data);
     });
   });
 
-  const api = village(server, database);
+  const api = village(server, database, track);
+  if (statsPool) server.on('close',()=>statsPool.end());
 
   // When LAN mode is enabled, accept loopback and the local Wi-Fi subnet only.
   if (process.env.WIFI_ROOM === '1') {

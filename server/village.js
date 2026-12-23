@@ -21,7 +21,7 @@ function validText(value, limit) {
   return clean(text, limit);
 }
 
-function village(server, database) {
+function village(server, database, track) {
   let pool = database;
   const counters = new Map();
   const cleanup = setInterval(() => {
@@ -31,7 +31,8 @@ function village(server, database) {
   server.on('close', () => { clearInterval(cleanup); if (!database) pool?.end(); });
 
   return async function api(req, res) {
-    const reply = (status, body) => {
+    const reply = (status, body, created = false) => {
+      if (status >= 200 && status < 300) track?.(req.url, created);
       res.writeHead(status, { 'Content-Type':'application/json; charset=utf-8', 'Cache-Control':'no-store' });
       res.end(JSON.stringify(body));
     };
