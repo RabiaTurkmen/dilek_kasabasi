@@ -11,8 +11,8 @@
   --serif:Cormorant, Georgia, serif;
 }
 * { box-sizing:border-box }
-html { scroll-behavior:smooth; scroll-padding-top:24px }
-body { margin:0; background:var(--cream); color:var(--brown); font:500 16px/1.6 DM, sans-serif }
+html { scroll-behavior:smooth; scroll-padding-top:24px; scrollbar-gutter:stable }
+body { margin:0; background:var(--cream); color:var(--brown); font:500 16px/1.6 DM, sans-serif; overflow-x:hidden }
 h1,h2,h3,p { margin:0 }
 h1,h2,h3,.brand { font:600 1em/1.1 var(--serif); color:var(--ink); letter-spacing:-.025em }
 h2 { font-size:clamp(36px,3.6vw,56px); text-wrap:balance }
@@ -31,6 +31,7 @@ nav a { position:relative }
 nav a:hover,button:hover,nav [aria-current] { color:var(--rose) }
 nav [aria-current]::after { content:""; position:absolute; inset:auto 4px -6px; height:2px; background:#ca9483; border-radius:100% }
 .account { gap:26px }
+.account-loading { visibility:hidden }
 .pill { justify-content:center; border-radius:40px; padding:10px 25px; background:#dce5d8; color:#415644; gap:12px }
 .pill:hover { transform:translateY(-2px); background:#cbdac5; color:#364736 }
 #toggle { display:none }

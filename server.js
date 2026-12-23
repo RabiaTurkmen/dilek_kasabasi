@@ -17,7 +17,7 @@ function createServer(database) {
     if (req.url.startsWith('/api/')) return api(req,res);
     const url = req.url.split('?')[0];
     const file = url === '/' ? 'anasayfa.html' : url.slice(1);
-    if (!/^(anasayfa|somine|orman|postane|defter|filmler)\.html$|^(styles|assets|scripts)\/[\w-]+\.(js|css|webp|svg|ttf|wav)$/.test(file)) {
+    if (!/^(anasayfa|somine|orman|postane|defter|filmler|agacim)\.html$|^(styles|assets|scripts)\/[\w-]+\.(js|css|webp|svg|ttf|wav)$/.test(file)) {
       return res.writeHead(404).end();
     }
     fs.readFile(path.join(__dirname, file), (err, data) => {

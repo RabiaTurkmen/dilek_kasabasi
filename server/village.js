@@ -1,3 +1,4 @@
+const { members,hungGifts } = require('./members');
 const { randomUUID, createHash } = require('node:crypto');
 const { readFileSync } = require('node:fs');
 const { join } = require('node:path');
@@ -5,7 +6,7 @@ const { createPool } = require('./database');
 const { clean } = require('./moderation');
 
 const schema = readFileSync(join(__dirname, 'village.sql'), 'utf8');
-const publicFields = 'id, title, style';
+const publicFields = 'w.id,w.title,w.style,w.design,w.decoration,m.alias';
 const readOne = `DELETE FROM winter_letters
   WHERE id = (
     SELECT id FROM winter_letters
@@ -23,7 +24,11 @@ function validText(value, limit) {
 function village(server, database) {
   let pool = database;
   const counters = new Map();
-  server.on('close', () => { if (!database) pool?.end(); });
+  const cleanup = setInterval(() => {
+    for (const [id,counter] of counters) if (counter.until <= Date.now()) counters.delete(id);
+  },60000);
+  cleanup.unref();
+  server.on('close', () => { clearInterval(cleanup); if (!database) pool?.end(); });
 
   return async function api(req, res) {
     const reply = (status, body) => {
@@ -32,25 +37,37 @@ function village(server, database) {
     };
     const fail = (status, error) => reply(status, { error });
     const origin = req.headers.origin;
-    if (req.method !== 'POST' || !['https://','http://'].some(prefix => origin === prefix + req.headers.host)
+    // Only the session check is available to Live Server on the same host.
+    const live = req.url === '/api/session' && req.headers.host?.endsWith(':3000') &&
+      origin === 'http://' + req.headers.host.slice(0,-5) + ':5500' && process.env.NODE_ENV !== 'production';
+    if (live) {
+      res.setHeader('Access-Control-Allow-Origin',origin);
+      res.setHeader('Access-Control-Allow-Credentials','true');
+      res.setHeader('Access-Control-Allow-Headers','Content-Type');
+      res.setHeader('Access-Control-Allow-Methods','POST');
+      res.setHeader('Vary','Origin');
+      if (req.method === 'OPTIONS') return res.writeHead(204).end();
+    }
+    if (req.method !== 'POST' || !live && !['https://','http://'].some(prefix => origin === prefix + req.headers.host)
         || req.headers['content-type'] !== 'application/json') return fail(403, 'İstek kabul edilmedi.');
 
     const token = req.headers.cookie?.match(/(?:^|; *)winter_guest=([a-f0-9-]{36})(?:;|$)/)?.[1];
-    if (!token && req.url !== '/api/start') return fail(401, 'Çerezlere izin verip sayfayı yenile.');
+    if (!token && ['/api/send','/api/read'].includes(req.url)) return fail(401, 'Çerezlere izin verip sayfayı yenile.');
     const key = token || randomUUID();
     const owner = createHash('sha256').update(key).digest('hex');
-    if (!token) res.setHeader('Set-Cookie', 'winter_guest=' + key +
+    if (!token && ['/api/start','/api/gift'].includes(req.url)) res.setHeader('Set-Cookie', 'winter_guest=' + key +
       '; Path=/api; HttpOnly; SameSite=Strict; Max-Age=31536000' + (origin.startsWith('https:') ? '; Secure' : ''));
 
     const now = Date.now();
-    for (const [id, counter] of counters) if (counter.until < now) counters.delete(id);
+
     const limit = (id, max) => {
-      const counter = counters.get(id) || { count:0, until:now+60000 };
+      const saved = counters.get(id);
+      const counter = saved?.until > now ? saved : { count:0, until:now+60000 };
       counters.set(id, counter);
       return ++counter.count <= max;
     };
-    if (!limit(req.socket.remoteAddress, 120) ||
-        (['/api/send','/api/read','/api/save'].includes(req.url) && !limit(owner+req.url, 6))) {
+    if (!limit(createHash('sha256').update(req.socket.remoteAddress).digest('hex'), 120) ||
+        (['/api/send','/api/read','/api/save','/api/gift'].includes(req.url) && !limit(owner+req.url, 6))) {
       return fail(429, 'Biraz yavaşlayalım. Bir dakika sonra yeniden dene.');
     }
 
@@ -70,33 +87,69 @@ function village(server, database) {
       const query = async (sql, params) => (await pool.query(sql, params)).rows;
 
       switch (req.url) {
-        case '/api/mine': {
-          const [tree] = await query('SELECT title,note,style,shared FROM wish_trees WHERE owner_key=$1', [owner]);
-          return reply(200, { tree:tree || null });
-        }
-        case '/api/save': {
-          const title = validText(data.title, 34);
-          const note = validText(data.note, 240);
-          if (!title || !note || ![0,1,2,3].includes(data.style) || typeof data.shared !== 'boolean') {
-            return fail(400, 'Adı ve notu kontrol et. Kişisel bilgi, bağlantı veya kırıcı sözler kullanma.');
-          }
-          await query(`INSERT INTO wish_trees (owner_key,id,title,note,style,shared)
-            VALUES ($1,$2,$3,$4,$5,$6)
-            ON CONFLICT (owner_key) DO UPDATE SET title=excluded.title, note=excluded.note,
-              style=excluded.style, shared=excluded.shared, updated_at=now()`,
-            [owner,randomUUID(),title,note,data.style,data.shared]);
-          return reply(200, {});
-        }
+        case '/api/session':
+        case '/api/login':
+        case '/api/register':
+        case '/api/logout':
+        case '/api/delete-account':
+        case '/api/remove-tree':
+        case '/api/link':
+        case '/api/claim':
+        case '/api/gifts':
+        case '/api/hang-gift':
+        case '/api/open-gift':
+        case '/api/mine':
+        case '/api/save':
+          return await members({req,res,query,reply,fail,limit,data,owner:token ? owner : null,validText});
         case '/api/forest': {
           const offset = Number.isSafeInteger(data.offset) && data.offset >= 0 ? data.offset : 0;
-          const trees = await query('SELECT '+publicFields+' FROM wish_trees WHERE shared ORDER BY updated_at DESC,id LIMIT 10 OFFSET $1', [offset]);
+          const trees = await query(`SELECT ${publicFields},
+            ${hungGifts}, (SELECT count(*)::int FROM wish_gifts g WHERE g.tree_id=w.id) AS gifts
+            FROM wish_trees w LEFT JOIN winter_members m ON m.id=w.member_id
+            WHERE w.shared ORDER BY w.updated_at DESC,w.id LIMIT 10 OFFSET $1`, [offset]);
           return reply(200, { trees:trees.slice(0,9), more:trees.length > 9 });
+        }
+        case '/api/invite': {
+          if (typeof data.key !== 'string' || !/^[0-9a-f]{64}$/.test(data.key)) return fail(404,'Geçersiz bağlantı.');
+          const [tree] = await query(`SELECT title,note,style,design,${hungGifts} FROM wish_trees w WHERE share_key=$1`,[data.key]);
+          if (!tree) return fail(404,'Bu ağacın paylaşım bağlantısı artık geçerli değil.');
+          return reply(200,{tree});
         }
         case '/api/visit': {
           if (!/^[a-f0-9-]{36}$/.test(data.id)) return fail(400,'Geçersiz ağaç.');
-          const [tree] = await query('SELECT title,note,style FROM wish_trees WHERE shared AND id::text=$1', [data.id]);
+          const [tree] = await query(`SELECT w.title,w.note,w.style,w.design,w.decoration,m.alias,
+            ${hungGifts}, (SELECT count(*)::int FROM wish_gifts g WHERE g.tree_id=w.id) AS gifts
+            FROM wish_trees w LEFT JOIN winter_members m ON m.id=w.member_id
+            WHERE w.shared AND w.id::text=$1`, [data.id]);
           if (!tree) return fail(404,'Bu ağaç artık ziyarete açık değil.');
           return reply(200, { tree });
+        }
+        case '/api/gift': {
+          const rawSender = data.sender ?? '';
+          if (typeof rawSender !== 'string') return fail(400,'İsim alanını kontrol et.');
+          const sender = validText(rawSender,30) || null;
+          if (rawSender.trim() && (!sender || !/^[\p{L}][\p{L}\p{M}0-9 _’'-]*$/u.test(sender) ||
+              (sender.match(/\d/g) || []).length > 6)) return fail(400,'Kısa bir isim veya rumuz yaz. İletişim bilgisi kullanma.');
+          const note = validText(data.note,180);
+          if (!note || /(?:\d\D*){7}/u.test(note)) return fail(400,'Kısa bir not yaz. Kişisel bilgi veya bağlantı kullanma.');
+          const kind = data.kind;
+          if (!Number.isInteger(kind) || kind < 0 || kind > 11) return fail(400,'Bir yılbaşı süsü seç.');
+          const key = typeof data.key === 'string' && /^[0-9a-f]{64}$/.test(data.key) ? data.key : null;
+          const id = typeof data.id === 'string' && /^[a-f0-9-]{36}$/.test(data.id) ? data.id : null;
+          if (Number(!!key)+Number(!!id)+Number(data.random===true)!==1)
+            return fail(400,'Hediye için bir ağaç seç.');
+          const [result] = await query(`WITH target AS (
+            SELECT t.id,t.title FROM wish_trees t WHERE
+              (t.share_key=$1 OR (t.shared AND ($2=t.id::text OR $3)))
+              AND NOT EXISTS (SELECT 1 FROM wish_gifts g WHERE g.tree_id=t.id AND g.sender_key=$4)
+            ORDER BY random() LIMIT 1
+          ), sent AS (
+            INSERT INTO wish_gifts (tree_id,sender_key,kind,note,sender_name)
+            SELECT id,$4,$5,$6,$7 FROM target ON CONFLICT (tree_id,sender_key) DO NOTHING RETURNING tree_id
+          ) SELECT target.title FROM target JOIN sent ON target.id=sent.tree_id`,
+            [key,id,data.random===true,owner,kind,note,sender]);
+          if (!result) return fail(409,'Ağaç artık açık değil veya daha önce hediye gönderdin.');
+          return reply(200,{sent:true,title:result.title,kind});
         }
         case '/api/send': {
           if (!validText(data.body,800) || data.body.length > 800) {

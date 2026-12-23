@@ -9,8 +9,10 @@
   <link rel="stylesheet" href="styles/home.css">
   <link rel="stylesheet" href="styles/sections.css?v=2">
   <link rel="stylesheet" href="styles/films.css?v=3">
+  <link rel="stylesheet" href="styles/iletisim.css">
+  <script defer src="scripts/iletisim.js"></script>
   <script defer src="scripts/films.js?v=2"></script>
-  <script defer src="scripts/navigation.js"></script>
+  <script defer src="scripts/navigation.js?v=7"></script>
 </head>
 <body id="home">
   <header>
@@ -20,14 +22,13 @@
       <div id="menu">
         <nav aria-label="Ana menü">
           <a href="anasayfa.html#home">Ana Sayfa</a>
-          <a href="anasayfa.html#world">Yılbaşı Dünyası</a>
           <a href="orman.html">Dilek Ormanı</a>
           <a href="postane.html">Postane</a>
           <a href="defter.html">Dilek Defterim</a>
           <a href="somine.html">Şömine</a>
           <a href="filmler.html" aria-current="page">Film Köşesi</a>
         </nav>
-        <div class="account">
+        <div class="account account-loading">
           <button data-preview="Giriş Yap">Giriş Yap</button>
           <button data-preview="Üye Ol" class="pill">Üye Ol</button>
         </div>
@@ -63,8 +64,8 @@
     <a class="brand" href="anasayfa.html#home"><img src="assets/tree.svg" alt="">Dilek Kasabası</a>
     <p>Bir tutam yılbaşı sihriyle hazırlandı.</p>
     <nav aria-label="Alt menü">
-      <a href="anasayfa.html#home">Ana Sayfa</a><a href="anasayfa.html#story">Hakkımızda</a><a href="filmler.html">Film Köşesi</a>
-      <button data-preview="Gizlilik">Gizlilik</button><button data-preview="İletişim">İletişim</button>
+      <a href="anasayfa.html#home">Ana Sayfa</a><a href="filmler.html">Film Köşesi</a>
+      <button data-preview="Gizlilik">Gizlilik</button><button aria-controls="iletisim" aria-haspopup="dialog">İletişim</button>
     </nav>
     <small>© 2026 Dilek Kasabası</small>
   </footer>

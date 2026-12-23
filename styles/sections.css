@@ -37,7 +37,7 @@
 }
 [role=timer] b { display:block; font:600 39px/1.16 var(--serif); color:var(--pine); font-variant-numeric:lining-nums }
 [role=timer] span + span::before { content:":"; position:absolute; top:50%; left:-12px; transform:translate(-50%,-55%); font:26px Georgia; color:#939d89 }
-#world,#advent { text-align:center; width:min(88%,1200px); margin:clamp(56px,5.5vw,96px) auto }
+#world { text-align:center; width:min(88%,1200px); margin:clamp(56px,5.5vw,96px) auto }
 #world h2::before,#world h2::after { content:"✦"; color:#ce9e60; font-size:.48em; vertical-align:middle; margin:0 18px }
 .cards { margin-top:38px; display:grid; grid-template-columns:repeat(3,1fr); gap:24px }
 article {
@@ -85,15 +85,6 @@ article:nth-child(n+4) .art { width:min(75%,229px) }
 .keepsakes .book { right:0; top:0; transform:rotate(12deg) }
 .keepsakes .letters { left:20%; bottom:0 }
 .keepsakes .gifts { top:3%; width:48%; transform:rotate(-9deg) }
-#advent .stars { justify-content:center }
-ol { list-style:none; display:grid; grid-template-columns:repeat(12,1fr); gap:34px 16px; max-width:1040px; padding:0; margin:56px auto 0 }
-ol li { --paper:#ebcfd0; position:relative; border-radius:5px; background:linear-gradient(90deg,transparent 43%,#fff6dc 43% 57%,transparent 57%),var(--paper); aspect-ratio:1; display:grid; place-items:center; box-shadow:0 5px 10px #715a4314 }
-ol li:nth-child(3n+2) { --paper:#c3d1bb }
-ol li:nth-child(3n) { --paper:#eed4ad }
-ol li:nth-child(even) { transform:rotate(3deg) }
-ol li::before { content:""; position:absolute; inset:-4px -3px auto; height:23%; background:inherit; box-shadow:0 3px 3px #62402117; border-radius:4px }
-ol li::after { content:"∞"; position:absolute; bottom:100%; color:#ae794f; font:38px/.68 Georgia }
-ol li span { position:relative; border-radius:50%; background:var(--cream); font:600 clamp(17px,1.6vw,24px)/1.6 var(--serif); width:1.6em; margin-top:12% }
 footer { background:#e6ebdf; padding:44px 16px 30px; text-align:center; font-size:14px }
 footer .brand,footer nav { justify-content:center }
 footer p { margin:12px 0 20px }
@@ -102,7 +93,6 @@ footer small { display:block; margin-top:26px }
 @media(max-width:1100px) {
   #countdown { width:92%; gap:3vw }
   #countdown::before,#countdown::after { display:none }
-  ol { grid-template-columns:repeat(6,1fr); max-width:580px }
 }
 @media(max-width:950px) {
   .cards { grid-template-columns:repeat(2,1fr) }
@@ -123,5 +113,4 @@ footer small { display:block; margin-top:26px }
   [role=timer] b { font-size:32px }
   [role=timer] span + span::before { left:-7px; font-size:20px }
   #until { font-size:clamp(22px,6.5vw,30px) }
-  ol { grid-template-columns:repeat(4,1fr); max-width:360px }
 }

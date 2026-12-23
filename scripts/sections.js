@@ -1,5 +1,5 @@
 const features = [
-  ['tree', 'Dilek Ormanı', 'Ağacını oluştur, dilersen ormana aç ve başkalarının dileklerini keşfet.'],
+  ['tree', 'Dilek Ormanı', 'Ormanda paylaşılan dilekleri keşfet veya kendi ağacını süsle.'],
   ['letters', 'Yılbaşı Postanesi', 'Bir yabancıya mektup bırak ya da sana denk gelen mektubu bir kez oku.'],
   ['gifts', 'Yılbaşı Hediyeleri', 'Sevdiklerine küçük hediyeler hazırla, onları tatlı bir sürprizle mutlu et.'],
   ['book', 'Dilek Defterim', 'Hayallerini yaz, yeni yıl için dileklerini bir araya getir.'],
@@ -16,9 +16,4 @@ function featureCard([id, title, description]) {
   </article>`;
 }
 
-function adventPreview() {
-  return Array.from({ length: 24 }, (_, i) => `<li><span>${i + 1}</span></li>`).join('');
-}
-
 document.querySelector('.cards').innerHTML = features.map(featureCard).join('');
-document.querySelector('#advent ol').innerHTML = adventPreview();

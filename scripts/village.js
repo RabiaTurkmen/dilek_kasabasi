@@ -2,7 +2,11 @@
   // Live Server only serves static files. Use the app origin for private cookies.
   if (location.protocol === 'file:' || location.port === '5500') {
     const page = location.pathname.split('/').pop();
-    location.replace('http://' + (location.hostname || '127.0.0.1') + ':3000/' + page);
+    location.replace('http://' + (location.hostname || '127.0.0.1') + ':3000/' + page + location.hash);
+    return;
+  }
+  if (['#agac','#giris','#uye','#hesap','#gizlilik'].includes(location.hash)) {
+    location.replace('agacim.html'+location.hash);
     return;
   }
   const $ = id => document.getElementById(id);
@@ -33,7 +37,7 @@
     if (!btn.classList.contains('tree')) btn.textContent = 'Biraz bekle…';
     info('');
     try {
-      await request('start');
+      if ($('writer')) await request('start');
       await task();
     } catch (error) {
       info(error instanceof TypeError || error instanceof SyntaxError ? 'Bağlantı kurulamadı. Lütfen tekrar dene.' : error.message);
@@ -81,59 +85,45 @@
     return;
   }
 
-  const plant = $('plant');
-  const fields = plant.elements;
-  ['Çam yeşili','Buz mavisi','Gül kurusu','Lavanta'].forEach((color,index) => {
-    const label = document.createElement('label');
-    const radio = document.createElement('input');
-    radio.name = 'style';
-    radio.type = 'radio';
-    radio.value = index;
-    radio.setAttribute('aria-label', color);
-    label.title = color;
-    const pine = document.createElement('span');
-    pine.className = 'pine tone' + index;
-    label.append(radio, pine);
-    $('colors').append(label);
-  });
-
-  $('edit').onclick = () => run($('edit'), async () => {
-    const { tree } = await request('mine');
-    fields.title.value = tree?.title ?? '';
-    fields.note.value = tree?.note ?? '';
-    fields.style.value = String(tree?.style ?? 0);
-    fields.shared.checked = tree?.shared ?? false;
-    $('editor').showModal();
-  });
-  plant.onsubmit = event => {
-    event.preventDefault();
-    const data = { title:fields.title.value, note:fields.note.value,
-      style:Number(fields.style.value), shared:fields.shared.checked };
-    run(event.submitter, async () => {
-      await request('save', data);
-      $('editor').close();
-      await forest();
-      info(data.shared ? 'Ağacın ormanda ziyarete açık.' : 'Ağacın kaydedildi. Yalnızca sen görebilirsin.');
-    });
-  };
-
   function card(tree) {
     const button = document.createElement('button');
     button.className = 'tree';
+    button.dataset.treeId = tree.id;
+    button.dataset.decoration = tree.decoration || 0;
     const pine = document.createElement('span');
-    pine.className = 'pine tone' + tree.style;
+    paintTree(pine,tree);
+    pine.dataset.decoration = tree.decoration || 0;
+    const owner = document.createElement('small');
+    owner.className = 'tree-owner';
+    owner.textContent = tree.alias ? '@' + tree.alias : 'Dilek Kasabası misafiri';
     const title = document.createElement('strong');
     title.textContent = tree.title;
-    button.append(pine,title,'Ziyaret et →');
+    const giftCount = document.createElement('span');
+    giftCount.className = 'gift-count';
+    giftCount.textContent = tree.gifts ? tree.gifts + ' hediye' : 'İlk hediyeyi gönder';
+    button.append(pine,owner,title,giftCount);
     button.onclick = () => run(button, async () => {
       const result = await request('visit', { id:tree.id });
       $('treeTitle').textContent = result.tree.title;
       $('wish').textContent = result.tree.note;
-      $('visit').querySelector('.pine').className = 'pine tone' + result.tree.style;
+      $('treeOwner').textContent = result.tree.alias ? '@' + result.tree.alias : 'Dilek Kasabası misafiri';
+      paintTree($('visit-art'),result.tree);
+      $('gift-tree').dataset.treeId = tree.id;
+      $('gift-status').textContent = '';
       $('visit').showModal();
     });
     return button;
   }
+
+  const compose = giftComposer(request);
+  $('gift-tree').onclick = () => compose({id:$('gift-tree').dataset.treeId},() => {
+    $('gift-status').textContent = 'Hediyen ve notun ağaca bırakıldı.';
+    forest().catch(error => info(error.message));
+  });
+  $('random-gift').onclick = () => compose({random:true},result => {
+    info(result.title + ' ağacına hediye gönderdin.');
+    forest().catch(error => info(error.message));
+  });
 
   let generation = 0;
   async function forest(append = false) {
