@@ -8,7 +8,7 @@
   <link rel="icon" href="assets/tree.svg">
   <link rel="stylesheet" href="styles/home.css">
   <link rel="stylesheet" href="styles/village.css">
-  <script defer src="scripts/village.js?v=7"></script>
+  <script defer src="scripts/village.js?v=9"></script>
   <script defer src="scripts/navigation.js?v=7"></script>
 </head>
 <body class="postane">
@@ -51,8 +51,8 @@
       <section class="mailbox">
         <div class="envelope"></div>
         <h2>Posta kutusu</h2>
-        <p>Her seferinde bir mektup açabilirsin. Açtığın anda kutudan silinir. Kapatırsan veya bağlantın koparsa tekrar okuyamazsın.</p>
-        <button class="pill" id="read">Bir mektup aç</button>
+        <p>Her mektup yalnızca bir kez okunur. Yeni bir mektup açmak için önce elindekini kapat.</p>
+        <button class="pill" id="read" aria-haspopup="dialog" aria-controls="letter">Bir mektup aç</button>
       </section>
     </div>
     <dialog id="letter" aria-labelledby="letterTitle">

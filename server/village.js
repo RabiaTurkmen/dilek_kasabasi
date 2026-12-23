@@ -24,6 +24,7 @@ function validText(value, limit) {
 function village(server, database, track) {
   let pool = database;
   const counters = new Map();
+  const reading = new Set();
   const cleanup = setInterval(() => {
     for (const [id,counter] of counters) if (counter.until <= Date.now()) counters.delete(id);
   },60000);
@@ -160,8 +161,14 @@ function village(server, database, track) {
           return reply(201, {});
         }
         case '/api/read': {
-          const [letter] = await query(readOne, [owner]);
-          return reply(200, { letter:letter?.body ?? null });
+          if (reading.has(owner)) return fail(409,'Bir mektup zaten açılıyor.');
+          reading.add(owner);
+          try {
+            const [letter] = await query(readOne, [owner]);
+            return reply(200, { letter:letter?.body ?? null });
+          } finally {
+            reading.delete(owner);
+          }
         }
         default: return fail(404,'Sayfa bulunamadı.');
       }

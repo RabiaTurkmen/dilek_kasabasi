@@ -37,7 +37,7 @@
     if (!btn.classList.contains('tree')) btn.textContent = 'Biraz bekle…';
     info('');
     try {
-      if ($('writer')) await request('start');
+      if ($('writer') && btn !== $('read')) await request('start');
       await task();
     } catch (error) {
       info(error instanceof TypeError || error instanceof SyntaxError ? 'Bağlantı kurulamadı. Lütfen tekrar dene.' : error.message);
@@ -67,21 +67,43 @@
       });
     };
 
+    const read = $('read');
+    const dialog = $('letter');
     let leaving = false;
+    let release;
     function clearLetter() {
       $('paper').textContent = '';
-      $('letter').close();
+      release?.();
+      release = null;
     }
-    $('letter').onclose = () => { $('paper').textContent = ''; };
-    window.addEventListener('pagehide', () => { leaving = true; clearLetter(); });
+    dialog.onclose = clearLetter;
+    window.addEventListener('pagehide', () => {
+      leaving = true;
+      dialog.close();
+      clearLetter();
+    });
     window.addEventListener('pageshow', () => { leaving = false; });
-    $('read').onclick = () => run($('read'), async () => {
-      const { letter } = await request('read');
+
+    async function openOne() {
+      if (leaving) return;
+      await request('start');
+      if (leaving) return;
+      const {letter} = await request('read');
       if (leaving) return;
       if (!letter) return info('Şimdilik sana açılacak bir mektup yok. Daha sonra tekrar uğra.');
       $('paper').textContent = letter;
-      $('letter').showModal();
-    });
+      dialog.showModal();
+      // Keep both the button and the cross-tab lock busy until the reader closes the letter.
+      await new Promise(resolve => { release = resolve; });
+    }
+    read.onclick = () => {
+      if (read.disabled || dialog.open || leaving) return;
+      return run(read, () => {
+        if (!navigator.locks) return openOne();
+        return navigator.locks.request('dilek-postane-read',{ifAvailable:true}, lock =>
+          lock ? openOne() : info('Önce diğer sekmedeki mektubu kapat.'));
+      });
+    };
     return;
   }
 
