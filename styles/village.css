@@ -98,9 +98,6 @@ button:disabled { cursor:wait; opacity:.75 }
 .tree[data-decoration="2"] .pine::after { content:"●  ✦  ●"; color:#d89b63; white-space:nowrap }
 .tree[data-decoration="3"] .pine::after { content:"❄  ✦  ❄"; color:#f9ffff; white-space:nowrap }
 .pine,.envelope { position:relative; display:block; width:min(100%,246px); margin:auto; aspect-ratio:627/393; background:url(../assets/collection.webp) left top/200% auto; filter:brightness(1.1); mix-blend-mode:multiply }
-.tone1 { filter:hue-rotate(153deg) saturate(.68) brightness(1.12) }
-.tone2 { filter:hue-rotate(-36deg) saturate(.8) brightness(1.13) }
-.tone3 { filter:hue-rotate(240deg) saturate(.6) brightness(1.14) }
 .pine { mask-image:radial-gradient(ellipse, black 68%,transparent 90%) }
 #more,.cross { display:block; margin:28px auto; text-align:center; width:fit-content }
 .desks { grid-template-columns:1.2fr 1fr }

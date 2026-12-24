@@ -1,13 +1,19 @@
 const ornamentNames = ['Boş dal','Nar kırmızısı','Altın','İnci','Kurdele','Yıldız','Pembe'];
 const initialDesign = () => ({top:0,scene:0,lights:0,balls:[1,3,2,4,5,1,3,1,2,4,3,1,4,2,1,3,5,2]});
 
+// Each palette uses the same four base colors stored in the tree's style field.
+const paletteSize = 4;
+function treeTone(tree) {
+  return (tree?.style ?? 0) + (tree?.design?.pastel ? paletteSize : 0);
+}
+
 function paintTree(root,tree,place) {
   const design = tree.design || initialDesign();
   const spots = [[49,15],[39,25],[57,27],[48,34],[32,39],[62,40],[43,47],[69,50],
     [26,53],[55,55],[36,62],[75,63],[20,68],[50,68],[63,73],[31,78],[82,77],[45,84]];
   root.className = 'fir';
   root.innerHTML = '<img alt="" class="foliage" loading="lazy" src="assets/wish-pine.webp"><i class="crown"></i>';
-  root.querySelector('img').classList.add('tone'+tree.style);
+  root.querySelector('img').classList.add('tone'+treeTone(tree));
   root.querySelector('.crown').classList.add(['star','bow','bare'][design.top]);
   if (design.lights !== 2) {
     for (let row=0;row<5;row++) {

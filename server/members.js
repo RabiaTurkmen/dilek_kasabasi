@@ -8,7 +8,9 @@ function designFor(value) {
   if (!value || ![0,1,2].includes(value.scene) || ![0,1,2].includes(value.lights) ||
       ![0,1,2].includes(value.top) || !Array.isArray(value.balls) || value.balls.length !== 18 ||
       !value.balls.every(n => Number.isInteger(n) && n >= 0 && n <= 6)) return null;
-  return {scene:value.scene,lights:value.lights,top:value.top,balls:value.balls};
+  const design = {scene:value.scene,lights:value.lights,top:value.top,balls:value.balls};
+  if (value.pastel === true) design.pastel = true;
+  return design;
 }
 const noLogin = 'Ağacını düzenlemek için giriş yap.';
 let active = 0;

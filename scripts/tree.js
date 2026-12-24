@@ -242,7 +242,7 @@
 
   function draw() {
     $('stage').className = 'stage scene'+design.scene;
-    paintTree($('art'),{style:fields.style.selectedIndex,design,hung:savedTree?.hung},i => {
+    paintTree($('art'),{style:fields.style.selectedIndex % paletteSize,design,hung:savedTree?.hung},i => {
       remember();
       design.balls[i] = design.balls[i] === brush ? 0 : brush;
     });
@@ -271,7 +271,7 @@
     design = tree?.design ? {...tree.design,balls:[...tree.design.balls]} : initialDesign();
     fields.title.value = tree?.title ?? '';
     fields.note.value = tree?.note ?? '';
-    fields.style.selectedIndex = tree?.style ?? 0;
+    fields.style.selectedIndex = treeTone(tree);
     for (const name of ['lights','scene','top']) fields[name].selectedIndex = design[name];
     fields.shared.checked = tree?.shared ?? false;
 
@@ -348,13 +348,14 @@
   plant.oninput = () => caption(fields.title.value,fields.note.value);
   plant.onchange = e => {
     if (e.target.tagName !== 'SELECT') return;
+    design.pastel = fields.style.selectedIndex >= paletteSize;
     for (const name of ['lights','scene','top']) design[name] = fields[name].selectedIndex;
     draw();
   };
   plant.onsubmit = event => {
     event.preventDefault();
     const data = {account:editingAccount,title:fields.title.value,note:fields.note.value,
-      style:fields.style.selectedIndex,shared:fields.shared.checked,design};
+      style:fields.style.selectedIndex % paletteSize,shared:fields.shared.checked,design};
     run($('save'),async () => {
       await request('save',data);
       await loadTree();

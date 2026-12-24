@@ -8,11 +8,11 @@
   <meta name="referrer" content="no-referrer">
   <link rel="icon" href="assets/tree.svg">
   <link rel="stylesheet" href="styles/home.css">
-  <link rel="stylesheet" href="styles/village.css?v=4">
-  <link rel="stylesheet" href="styles/tree.css?v=17">
+  <link rel="stylesheet" href="styles/village.css?v=11">
+  <link rel="stylesheet" href="styles/tree.css?v=20">
   <script defer src="scripts/gifts.js?v=12"></script>
-  <script defer src="scripts/tree-art.js?v=12"></script>
-  <script defer src="scripts/tree.js?v=16"></script>
+  <script defer src="scripts/tree-art.js?v=13"></script>
+  <script defer src="scripts/tree.js?v=17"></script>
   <script defer src="scripts/navigation.js?v=10"></script>
 </head>
 <body class="studio">
@@ -80,7 +80,14 @@
           <label>Dileğin<textarea required name="note" maxlength="240" rows="2" placeholder="Yeni yıldan dileğim…"></textarea></label>
           <small>Gerçek adını, iletişim bilgilerini ve özel bilgilerini yazma.</small>
           <h3>Renk ve ışık</h3><div class="design-row">
-            <label>Çam rengi<select name="style"><option>Çam yeşili</option><option>Buz mavisi</option><option>Gül kurusu</option><option>Lavanta</option></select></label>
+            <label>Çam rengi<select name="style">
+              <optgroup label="Klasik renkler">
+                <option>Çam yeşili</option><option>Buz mavisi</option><option>Gül kurusu</option><option>Lavanta</option>
+              </optgroup>
+              <optgroup label="Pastel renkler">
+                <option>Nane yeşili</option><option>Bulut mavisi</option><option>Pudra pembesi</option><option>Leylak</option>
+              </optgroup>
+            </select></label>
             <label>Manzara<select name="scene"><option>Karlı köy</option><option>Gün batımı</option><option>Kış gecesi</option></select></label>
             <label>Tepe süsü<select name="top"><option>Altın yıldız</option><option>Kurdele</option><option>Süssüz</option></select></label>
             <label>Işıklar<select name="lights"><option>Bal rengi</option><option>Rengârenk</option><option>Kapalı</option></select></label>
