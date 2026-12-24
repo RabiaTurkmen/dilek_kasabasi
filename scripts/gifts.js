@@ -58,6 +58,10 @@ function giftComposer(request) {
   modal.innerHTML = `
     <button class="close" aria-label="Kapat">×</button>
     <h2 id="compose-heading">Bir hediye <em>bırak</em></h2>
+    <p id="random-gift-note" hidden>
+      <span aria-hidden="true">✦</span>
+      <span>Hediyen ve notun Dilek Ormanı’nda <strong>rastgele seçilen bir ağaca</strong> gidecek. Gönderdikten sonra ağacın adını göreceksin.</span>
+    </p>
     <form method="dialog">
       <fieldset><legend>Bir yılbaşı süsü seç</legend>
         <div class="baubles">${giftNames.map((name,i)=>`<label title="${name}">
@@ -75,14 +79,20 @@ function giftComposer(request) {
   const form = modal.querySelector('form');
   const status = modal.querySelector('[role=status]');
   const close = modal.querySelector('.close');
+  const randomNote = modal.querySelector('#random-gift-note');
+  const submit = form.querySelector('button');
   close.onclick = () => modal.close();
   modal.oncancel = e => { if (close.disabled) e.preventDefault(); };
   modal.onclose = () => { form.reset(); status.textContent = ''; };
   return (target,done) => {
+    const random = target.random === true;
+    randomNote.hidden = !random;
+    submit.textContent = random ? 'Rastgele bir ağaca gönder' : 'Hediyemi gönder';
+    if (random) modal.setAttribute('aria-describedby', randomNote.id);
+    else modal.removeAttribute('aria-describedby');
     form.onsubmit = async event => {
       event.preventDefault();
       if (close.disabled) return;
-      const submit = event.submitter || form.querySelector('button');
       close.disabled = submit.disabled = true;
       status.textContent = 'Hediyen hazırlanıyor…';
       try {

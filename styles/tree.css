@@ -119,6 +119,12 @@
 #gift-compose { max-height:90dvh; overflow-y:auto }
 .gift-bar { gap:6px; margin:auto; width:fit-content; background:#fffaf2ec; padding:0 6px 0 16px; border-radius:26px; font-size:14px; color:var(--pine) }
 #refresh-gifts { font-size:22px; width:40px; height:40px }
+#random-gift-note:not([hidden]) {
+  display:flex; align-items:center; gap:10px; margin:14px auto 0; padding:12px 15px;
+  border:1px solid #d8dfcc; border-radius:16px; background:#eef1e6;
+  color:#405c47; font-size:14px; line-height:1.5; text-align:left;
+}
+#random-gift-note [aria-hidden] { color:#b97b30; font-size:22px }
 #gift-compose fieldset { margin:18px auto }
 .baubles { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:6px; margin:12px 0 }
 .baubles label { width:100%; position:relative; border:1px solid #eddaca; background:#f6ecde; padding:6px 0 }
