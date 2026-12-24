@@ -7,8 +7,8 @@
   <meta name="description" content="Dilek Ormanı seni bekliyor. Dilek Kasabası’nda ağaçları keşfet ve bir yabancıya mektup yaz.">
   <link rel="icon" href="assets/tree.svg">
   <link rel="stylesheet" href="styles/home.css">
-  <link rel="stylesheet" href="styles/village.css?v=8">
-  <link rel="stylesheet" href="styles/tree.css?v=13">
+  <link rel="stylesheet" href="styles/village.css?v=10">
+  <link rel="stylesheet" href="styles/tree.css?v=18">
   <script defer src="scripts/gifts.js?v=13"></script>
   <script defer src="scripts/tree-art.js?v=12"></script>
   <script defer src="scripts/village.js?v=8"></script>
@@ -41,8 +41,14 @@
       <div class="welcome">
         <h1>Dilek <em>Ormanı</em></h1>
         <p>Her ağaç bir dileğin, her isim bir hikâyenin ışığını taşıyor.</p>
-        <button class="primary pill" id="random-gift">Rastgele bir ağaca hediye gönder</button>
-        <a class="cross" href="agacim.html">Ağaç atölyesine git →</a>
+        <div class="forest-actions">
+          <button class="primary pill" id="random-gift">Rastgele bir ağaca hediye gönder</button>
+          <a class="pill workshop-link" href="agacim.html">
+            <img src="assets/tree.svg" width="22" height="25" alt="">
+            Ağaç atölyesine git
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+          </a>
+        </div>
       </div>
     </section>
     <section class="clearing">
@@ -59,7 +65,6 @@
       <p id="wish"></p>
       <button class="pill primary" id="gift-tree" type="button">Bu ağaca hediye gönder</button>
       <p id="gift-status" role="status"></p>
-      <a href="postane.html">Postaneye uğra →</a>
     </dialog>
     <p id="status" role="status"></p>
     <a class="cross" href="postane.html">Yılbaşı Postanesi →</a>

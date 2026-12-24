@@ -16,6 +16,13 @@ h1 em { display:block }
 h2 { font-size:clamp(32px,3vw,44px) }
 .welcome p { margin:18px 0 24px; max-width:36ch }
 .pill { min-height:46px; width:fit-content; margin:0; padding-inline:26px }
+.forest-actions { display:grid; gap:12px; width:min(100%,320px) }
+.forest-actions .pill { width:100%; padding-inline:12px; line-height:1.35; font-size:clamp(14px,1.6vw,16px) }
+.forest-actions .workshop-link {
+  background:#fffaf0cf; color:var(--pine); border:1px solid #a8b69f; font-weight:600; gap:9px;
+}
+.forest-actions .workshop-link:is(:hover,:focus-visible) { background:var(--cream); border-color:var(--pine) }
+@media(max-width:780px) { .forest-actions { margin-inline:auto } }
 button:disabled { cursor:wait; opacity:.75 }
 .line,.consent,#colors { display:flex; align-items:center; justify-content:space-between; gap:10px }
 .clearing {
@@ -46,7 +53,7 @@ button:disabled { cursor:wait; opacity:.75 }
 .clearing::after { right:auto; left:-105px; top:42%; width:220px; height:220px }
 .clearing>* { position:relative; z-index:1 }
 .clearing .line h2 { color:var(--pine) }
-#refresh,#answer,.cross,#visit a { color:var(--pine); padding:10px }
+#refresh,#answer,.cross { color:var(--pine); padding:10px }
 #empty { background:#edeedf; text-align:center; padding:30px 16px; border-radius:18px }
 #trees,.desks { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:22px; margin-top:24px }
 #trees {
@@ -133,7 +140,7 @@ dialog .pill { margin:18px auto 0 }
 #visit .pine { width:220px }
 #visit .tree-owner { margin:12px 0 4px }
 #visit #gift-tree { margin:18px auto 8px }
-#gift-status { min-height:24px }
+#gift-status:empty { margin:0 }
 .pine[data-decoration="1"]::after,
 .pine[data-decoration="2"]::after,
 .pine[data-decoration="3"]::after {
